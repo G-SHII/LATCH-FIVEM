@@ -41,6 +41,11 @@ or for Windows and Linux together into `dist/`:
 
     sh scripts/build.sh
 
+Icon, version info and manifest of `latch.exe` come from
+`cmd/latch/rsrc_windows_amd64.syso`, which `go build` picks up by itself. To rebuild it
+(for example for a new version) run `sh scripts/winres.sh 0.3.0`; the icon is drawn by
+`go run ./scripts/mkicon cmd/latch/winres/icon.ico`.
+
 There are no third-party packages, only the Go standard library.
 
 ## Usage

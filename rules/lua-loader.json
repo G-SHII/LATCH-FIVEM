@@ -1,0 +1,18 @@
+{
+  "id": "LUA-LOADER-001",
+  "detector": "lua-loader",
+  "severity": "critical",
+  "title": "Lua code loader",
+  "description": "An HTTP response ends up in load/loadstring and is executed as code. This is how backdoors fetch their actual payload.",
+  "languages": ["lua"],
+  "params": {
+    "sources": [
+      "PerformHttpRequest",
+      "PerformHttpRequestAwait",
+      "PerformHttpRequestInternal",
+      "PerformHttpRequestInternalEx"
+    ],
+    "response_events": ["__cfx_internal:httpResponse"],
+    "sinks": ["load", "loadstring"]
+  }
+}

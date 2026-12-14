@@ -1,0 +1,12 @@
+{
+  "id": "ACE-GRANT-001",
+  "detector": "ace-grant",
+  "severity": "high",
+  "title": "Hard-coded admin permissions",
+  "description": "The resource grants admin permissions via ExecuteCommand: to a hard-coded identifier, into an admin group, or by allowing all commands. Frameworks grant permissions from their configuration, not with fixed values in code.",
+  "languages": ["lua"],
+  "params": {
+    "command_functions": ["ExecuteCommand"],
+    "admin_groups": ["group.admin", "group.superadmin", "group.owner", "group.god"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "OBF-LONGLINE-001",
+  "detector": "obf-longline",
+  "severity": "medium",
+  "title": "Very long line",
+  "description": "A single line is extremely long. In Lua this is almost always obfuscated code; in JS it is often just a build, so it is rated lower there.",
+  "params": {
+    "lua_min_length": 1500,
+    "js_min_length": 20000
+  }
+}

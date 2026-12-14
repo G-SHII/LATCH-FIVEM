@@ -1,0 +1,15 @@
+{
+  "id": "IOC-MARKER-001",
+  "detector": "regex",
+  "severity": "high",
+  "title": "Known backdoor marker",
+  "description": "The line contains a name known from publicly documented FiveM backdoors. The list is a starting point and is meant to grow via pull requests: one regular expression per entry (Go syntax).",
+  "languages": ["lua", "js"],
+  "params": {
+    "patterns": [
+      "Enchanced_Tabs",
+      "\\bhelpCode\\b",
+      "cipher-panel\\."
+    ]
+  }
+}

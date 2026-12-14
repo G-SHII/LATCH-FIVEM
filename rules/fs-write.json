@@ -1,0 +1,17 @@
+{
+  "id": "FS-WRITE-001",
+  "detector": "fs-write",
+  "severity": "high",
+  "title": "Write access to other resources",
+  "description": "The resource writes to script or configuration files or to the folder of another resource. This is how backdoors plant themselves in further resources. Ordinary write access is only reported as low.",
+  "languages": ["lua", "js"],
+  "params": {
+    "sensitive_targets": ["fxmanifest", "__resource", ".lua", ".js", "server.cfg", "resources/", "resources\\"],
+    "lua_delete_functions": ["os.remove", "os.rename"],
+    "js_modules": ["fs", "node:fs", "fs/promises", "node:fs/promises", "fs-extra"],
+    "js_write_functions": [
+      "writeFile", "writeFileSync", "appendFile", "appendFileSync", "createWriteStream",
+      "unlink", "unlinkSync", "rm", "rmSync", "rename", "renameSync", "copyFile", "copyFileSync", "outputFile", "outputFileSync"
+    ]
+  }
+}

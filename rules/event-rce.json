@@ -1,0 +1,11 @@
+{
+  "id": "LUA-EVENT-RCE-001",
+  "detector": "event-rce",
+  "severity": "high",
+  "title": "Network event executes passed-in code",
+  "description": "A parameter of a network event (RegisterNetEvent/RegisterServerEvent) ends up in load/loadstring. Whoever can trigger the event can execute arbitrary code: on the server any client, on the client the server.",
+  "languages": ["lua"],
+  "params": {
+    "register_functions": ["RegisterNetEvent", "RegisterServerEvent"]
+  }
+}

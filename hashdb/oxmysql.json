@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "resource": "oxmysql",
+  "source": "https://github.com/overextended/oxmysql",
+  "license": "LGPL-3.0",
+  "releases": [
+    {
+      "version": "v2.15.0",
+      "ref": "oxmysql.zip sha256:6208551bbc5fd9e907ea35324ada7da77a8f70a316942e5bf77019cf95f1a4c4",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+        "README.md": "312eb3709a4c009025f4ac52d93afd95758760d3cefc35cd5d20ef378a415138",
+        "dist/build.js": "b33b43cecc9114c3fb34cdb573003d2ce160c15c7efedefd98dbab6d7fa1c567",
+        "fxmanifest.lua": "51bef6e4fe85effde5af3e6441c8481aa6032bb519eff616420c2aa316d3a305",
+        "lib/Builder.lua": "f92dac40b53cb1ebbcf55018a47c4cdc2b17954b628f06b97bba3568f85596a9",
+        "lib/MySQL.lua": "454138ab7b911d470b0e0e241b032f49c5779abf24a7254102443b56af3771bc",
+        "logger/fivemanage.js": "a200b13a0c696ed48550ed44e58ea020966051b4e708166c6c3c32cdad2c7196",
+        "ui.lua": "3eb4b2e3f728bea67ba6a6547c6aeed34f0ac5f44a4b4a15c4e1f858658a0866",
+        "web/build/assets/index-8c420056.css": "8c420056d91b96a5b2450c4301e88b28a242edc875a6d688f37e1168726ed16f",
+        "web/build/assets/index-ed335b58.js": "dcab8ceaa89dc6d3917a0014bcbf5d75600b2a59c0b210a998d2a0cdb1ec041e",
+        "web/build/index.html": "05812879b6cd21908d2c978a7e9546933b22a6f06b76adabf88b45de0302f23f",
+        "web/build/vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+      }
+    },
+    {
+      "version": "v2.14.4",
+      "ref": "oxmysql.zip sha256:cd09d05a203943f3700068326ab2dce8c986f7187aa27766d4463773d3580ea2",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+        "README.md": "b10d75f6e0abd3916381acdf431a17c8f399948e6ae1c3a011e35b511c229b1a",
+        "dist/build.js": "510f566ed3145d46a9c437daa0c52410f1995da44edb077d2c67637d3fbbfa0c",
+        "fxmanifest.lua": "2c4304c347fecfe50e5c842d08c8bac8837641cd2ee044d3ab3b1dc56e155b24",
+        "lib/MySQL.lua": "61f3adec813d1d2ed342505a1110ecfeeb1465690c929b205f8f0ce3136c7385",
+        "logger/fivemanage.js": "a200b13a0c696ed48550ed44e58ea020966051b4e708166c6c3c32cdad2c7196",
+        "ui.lua": "3eb4b2e3f728bea67ba6a6547c6aeed34f0ac5f44a4b4a15c4e1f858658a0866",
+        "web/build/assets/index-8c420056.css": "8c420056d91b96a5b2450c4301e88b28a242edc875a6d688f37e1168726ed16f",
+        "web/build/assets/index-ed335b58.js": "dcab8ceaa89dc6d3917a0014bcbf5d75600b2a59c0b210a998d2a0cdb1ec041e",
+        "web/build/index.html": "05812879b6cd21908d2c978a7e9546933b22a6f06b76adabf88b45de0302f23f",
+        "web/build/vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+      }
+    },
+    {
+      "version": "v2.14.3",
+      "ref": "oxmysql.zip sha256:f6db8f612a36a8a75fccde300e8c4135696b5bbca5770cd7f26458949e1f7872",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+        "README.md": "b10d75f6e0abd3916381acdf431a17c8f399948e6ae1c3a011e35b511c229b1a",
+        "dist/build.js": "b944f0cf9ac16c9e1697debbdfafee1378acaafbebe54797ee7df111795bc5d4",
+        "fxmanifest.lua": "ba0794caef78743eaf477cd03022c2b9ddaa8f6dbb2dce440f02fda385246a4c",
+        "lib/MySQL.lua": "61f3adec813d1d2ed342505a1110ecfeeb1465690c929b205f8f0ce3136c7385",
+        "logger/fivemanage.js": "66f4fc4c99c7930e1a070d3a9916532565aff8b9661714de3cfbbb95369cd38a",
+        "ui.lua": "3eb4b2e3f728bea67ba6a6547c6aeed34f0ac5f44a4b4a15c4e1f858658a0866",
+        "web/build/assets/index-8c420056.css": "8c420056d91b96a5b2450c4301e88b28a242edc875a6d688f37e1168726ed16f",
+        "web/build/assets/index-ed335b58.js": "dcab8ceaa89dc6d3917a0014bcbf5d75600b2a59c0b210a998d2a0cdb1ec041e",
+        "web/build/index.html": "05812879b6cd21908d2c978a7e9546933b22a6f06b76adabf88b45de0302f23f",
+        "web/build/vite.svg": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb"
+      }
+    }
+  ]
+}

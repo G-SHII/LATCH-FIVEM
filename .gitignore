@@ -1,0 +1,6 @@
+/dist/
+*.exe
+/report.html
+/bericht.html
+/testdata/external/
+.vergleich/

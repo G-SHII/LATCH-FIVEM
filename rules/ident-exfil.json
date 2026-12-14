@@ -1,0 +1,15 @@
+{
+  "id": "IDENT-EXFIL-001",
+  "detector": "ident-exfil",
+  "severity": "medium",
+  "title": "Player identifiers or tokens are sent out",
+  "description": "Player identifiers (license, Steam, Discord, IP, hardware token) or a field with a name like token/password are sent out via HTTP. Logging scripts do this too, hence only medium: check the destination address.",
+  "languages": ["lua"],
+  "params": {
+    "functions": [
+      "GetPlayerIdentifiers", "GetPlayerIdentifier", "GetPlayerIdentifierByType",
+      "GetPlayerTokens", "GetPlayerToken", "GetPlayerEndpoint"
+    ],
+    "field_suffixes": ["token", "password", "passwort", "secret", "apikey", "api_key", "licensekey"]
+  }
+}

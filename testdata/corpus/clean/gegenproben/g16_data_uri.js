@@ -1,0 +1,3 @@
+// Saubere Gegenprobe: eingebettetes Bild als data-URI ist kein verdaechtiger Datenblock.
+const icon = "data:image/png;base64,7m9f8Wpr70NMXVkuwXsNafSvIjrRrJ5GupuF0NTdwbs67BErBQ9xxGYxheOFVTHGW1dsdIiLAcEikutHaCzGajX1ofSqGCJG/wKG6ugOUoUfPFf5aE1cVa6f6iluQobgqMuV717oS4aEChkX3AoOv3k2HzsG2ZVqqNt7jkN8qPRCOyj5HtjazMfwOl/feu994oySjApuImc0/M4B7MPUyKYaW54pUMcnRN7Zxal9v/gvLnK7lXUk5q0mWNWIKrLWGTGaT1voZjYwJG+MQCWwmFS4RI1uZxda2p9WGhmOKJiac7mFSLMg9yCxH+Xhc+crSzhJOO3ogvTJue+NWo88uRN/WURFdjVd5/+WySMuXFZ9F2uUdcQO64haHcWqWuugDcznXuye9jIhS0bj";
+document.querySelector("#icon").src = icon;

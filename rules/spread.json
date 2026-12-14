@@ -1,0 +1,10 @@
+{
+  "id": "SPREAD-001",
+  "detector": "spread",
+  "severity": "high",
+  "title": "Same suspicious code in several resources",
+  "description": "A suspicious piece of code appears verbatim (the finding's line plus the two lines before it, ignoring whitespace) in at least two resources. This suggests that something has spread.",
+  "params": {
+    "min_severity": "medium"
+  }
+}

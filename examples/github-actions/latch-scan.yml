@@ -1,0 +1,55 @@
+# Example: scan FiveM resources on every push and pull request.
+# Copy to .github/workflows/latch-scan.yml in your own server repo.
+#
+# Downloads the prebuilt Linux program from the latest Latch release and checks it
+# against SHA256SUMS.txt. Pin LATCH_VERSION to a tag (for example v0.3.0) if you want
+# updates to be a deliberate step.
+name: Latch scan
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  LATCH_REPO: G-SHII/LATCH-FIVEM
+  LATCH_VERSION: latest       # or a tag such as v0.3.0
+  RESOURCES_DIR: resources    # folder with the resources
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out server repo
+        uses: actions/checkout@v4
+
+      - name: Download Latch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          tag=""; [ "$LATCH_VERSION" != latest ] && tag="$LATCH_VERSION"
+          gh release download $tag --repo "$LATCH_REPO" \
+            --pattern latch-linux-amd64 --pattern SHA256SUMS.txt
+          grep ' latch-linux-amd64$' SHA256SUMS.txt | sha256sum -c -
+          chmod +x latch-linux-amd64
+          mv latch-linux-amd64 latch
+          ./latch version
+
+      # Exit code 0 = nothing at or above the threshold, 1 = findings (job fails), 2 = error.
+      # Confirmed false positives belong in resources/.latchignore.
+      - name: Scan
+        run: |
+          "$RUNNER_TEMP/latch" scan "$RESOURCES_DIR" \
+            --fail-on high \
+            --html "$RUNNER_TEMP/latch-scan.html"
+
+      - name: Attach report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latch-scan-report
+          path: ${{ runner.temp }}/latch-scan.html
+          if-no-files-found: ignore

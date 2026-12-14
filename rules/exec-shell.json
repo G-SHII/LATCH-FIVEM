@@ -1,0 +1,13 @@
+{
+  "id": "EXEC-SHELL-001",
+  "detector": "exec-shell",
+  "severity": "high",
+  "title": "Shell access from a resource",
+  "description": "The resource runs commands on the server's operating system (os.execute, io.popen, child_process). Ordinary game scripts do not need this.",
+  "languages": ["lua", "js"],
+  "params": {
+    "lua_functions": ["os.execute", "io.popen"],
+    "js_modules": ["child_process", "node:child_process"],
+    "js_functions": ["exec", "execSync", "spawn", "spawnSync", "execFile", "execFileSync", "fork"]
+  }
+}

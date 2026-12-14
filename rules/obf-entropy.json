@@ -1,0 +1,15 @@
+{
+  "id": "OBF-ENTROPY-001",
+  "detector": "obf-entropy",
+  "severity": "medium",
+  "title": "Obfuscated data block",
+  "description": "A string literal is a dense data block: high entropy, a pure hex block or almost only character escapes. This is how packed code is stored in resources.",
+  "params": {
+    "min_length": 200,
+    "min_entropy": 5.3,
+    "escape_ratio": 0.5,
+    "escape_min_length": 120,
+    "hex_min_length": 256,
+    "skip_prefixes": ["data:image/", "data:font/", "data:application/font", "data:application/x-font", "data:audio/", "data:application/octet-stream"]
+  }
+}

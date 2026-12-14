@@ -1,0 +1,11 @@
+{
+  "id": "OBF-HIDDEN-001",
+  "detector": "obf-hidden",
+  "severity": "high",
+  "title": "Code hidden behind whitespace",
+  "description": "More code follows after a long run of spaces or tabs. In an editor it sits far to the right, outside the visible area.",
+  "params": {
+    "min_run": 80,
+    "min_leading_run": 200
+  }
+}

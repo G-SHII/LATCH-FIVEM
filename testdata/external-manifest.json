@@ -1,0 +1,40 @@
+{
+  "comment": "Erwartung fuer die nachgeholten Dateien unter testdata/external (nicht im Repo, siehe scripts/fetch-testdata.sh). Pfade relativ zu testdata/external.",
+  "sources": [
+    {"dir": "qb-core", "origin": "https://github.com/qbcore-framework/qb-core", "ref": "9b3cddcce93e5e12cbcf6b47b866b687d32ac7bf", "license": "GPL-3.0"},
+    {"dir": "esx_core", "origin": "https://github.com/esx-framework/esx_core", "ref": "1.16.4 (03c3fc7cf41c91663d24b55b7989bc12e39ebc98)", "license": "GPL-3.0 (mustache.min.js darin: MIT)"}
+  ],
+  "files": [
+    {"path": "esx_core/cron/fxmanifest.lua", "expect": []},
+    {"path": "esx_core/cron/server/main.lua", "expect": []},
+    {"path": "esx_core/es_extended/fxmanifest.lua", "expect": []},
+    {"path": "esx_core/es_extended/html/js/app.js", "expect": []},
+    {"path": "esx_core/es_extended/html/js/mustache.min.js", "expect": []},
+    {"path": "esx_core/es_extended/html/js/wrapper.js", "expect": []},
+    {"path": "esx_core/es_extended/imports.lua", "expect": []},
+    {"path": "esx_core/es_extended/locale.js", "expect": []},
+    {"path": "esx_core/es_extended/locale.lua", "expect": []},
+    {"path": "esx_core/es_extended/server/common.lua", "expect": []},
+    {"path": "esx_core/es_extended/server/functions.lua", "expect": []},
+    {"path": "esx_core/es_extended/server/main.lua", "expect": []},
+    {"path": "esx_core/es_extended/server/modules/logging/discord.lua", "expect": []},
+    {"path": "esx_core/esx_whitelist/fxmanifest.lua", "expect": []},
+    {"path": "esx_core/esx_whitelist/server/module/discord/main.lua", "expect": []},
+    {"path": "esx_core/esx_whitelist/server/module/logger/main.lua", "expect": []},
+    {"path": "esx_core/esx_whitelist/web/dist/assets/index-C7jK1Nlg.js", "expect": [], "known_false_positives": ["OBF-LONGLINE-001"], "note": "minifizierter Web-Build, lange Zeile wird in JS nur als niedriger Hinweis gemeldet"},
+    {"path": "qb-core/client/events.lua", "expect": []},
+    {"path": "qb-core/client/functions.lua", "expect": []},
+    {"path": "qb-core/fxmanifest.lua", "expect": []},
+    {"path": "qb-core/html/js/app.js", "expect": []},
+    {"path": "qb-core/html/js/drawtext.js", "expect": []},
+    {"path": "qb-core/server/commands.lua", "expect": []},
+    {"path": "qb-core/server/debug.lua", "expect": []},
+    {"path": "qb-core/server/events.lua", "expect": []},
+    {"path": "qb-core/server/exports.lua", "expect": []},
+    {"path": "qb-core/server/functions.lua", "expect": []},
+    {"path": "qb-core/server/player.lua", "expect": []},
+    {"path": "qb-core/shared/functions.lua", "expect": []},
+    {"path": "qb-core/shared/locale.lua", "expect": []},
+    {"path": "qb-core/shared/main.lua", "expect": []}
+  ]
+}

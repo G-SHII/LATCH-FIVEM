@@ -1,0 +1,18 @@
+{
+  "id": "JS-LOADER-001",
+  "detector": "js-loader",
+  "severity": "critical",
+  "title": "JS code loader",
+  "description": "A network response ends up in eval, Function or the vm module and is executed as code.",
+  "languages": ["js"],
+  "params": {
+    "source_calls": ["fetch", "axios", "got", "request", "needle", "superagent", "PerformHttpRequest", "XMLHttpRequest"],
+    "source_members": [
+      "https.get", "https.request", "http.get", "http.request",
+      "axios.get", "axios.post", "axios.request", "got.get", "got.post",
+      "needle.get", "superagent.get", "request.get", "request.post", "$.get", "$.ajax", "$.getScript"
+    ],
+    "sink_calls": ["eval", "Function", "execScript"],
+    "sink_members": ["runInThisContext", "runInNewContext", "runInContext", "compileFunction", "vm.Script"]
+  }
+}

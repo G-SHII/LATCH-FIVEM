@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "resource": "Renewed-Weathersync",
+  "source": "https://github.com/Renewed-Scripts/Renewed-Weathersync",
+  "license": "GPL-3.0",
+  "releases": [
+    {
+      "version": "v1.1.8",
+      "ref": "Renewed-Weathersync.zip sha256:76584ceb9fc10a9758ab832fc170d1b70bf70de3c8a43da93c026e947225409e",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "README.md": "54e47b031ad00372099fd86531ea096fd42afbbbd90371cc0e0e699cfb0f8b6f",
+        "classes/weather.lua": "a9c2ef9e219070c26058f915d7a79a7f4e0c6d4a9dc51baf32889cf9faf84735",
+        "client/admin.lua": "8fda4c30e3c660d72da59c2a618f172e9ada41190c306c8fdcdb0c0d77541305",
+        "client/time.lua": "959937e7fc883ec25835025d9409fc8f8e89e3d00b4f293f388920a0a58a664b",
+        "client/weather.lua": "d916a19b73ba5ae4ade81e8f625b480624cbdb931caa52a1d7a525e066bc5f7d",
+        "compatability/cd/client.lua": "4a35aa5918d0583a80175bcb29b2a2455c06e41c1debc873400d755705586eb0",
+        "compatability/cd/server.lua": "fd907f2dd14293a90062504e665a089eeca3ed67469577a19784710644b9c995",
+        "compatability/qb/client.lua": "f757d52e17e32dc71a92de623aa22f5301c08fb6561c4784138189c6b4b9cbd4",
+        "compatability/qb/server.lua": "9a6a7b7f85af0f482724fed0fb992514e36c703e587fc9eb0b1045f9e7750e63",
+        "compatability/vsync/client.lua": "9d520b28e789ec0d489b78050af1eb5417d000785204ce400fc40a2910af3df2",
+        "config/time.lua": "d714d4905eddf18356a5cde61529fd341f0af492ef3661bd0db6207872d22724",
+        "config/weather.lua": "c62aefe2c1f3cb40f96b4d09935ba516baf613be1aebc7c29a2aea32cdd20bb9",
+        "fxmanifest.lua": "c2fc1cd89b248b3b4ba40085adfe28a01f9a08f90bb93859f522d79c39e6880f",
+        "server/time.lua": "e9be43350e7a8424d1a57180984fd0af4791382bb74413e6d1782fea6aed0806",
+        "server/weather.lua": "93b08ae52b675057ea43bd749bfc83b0ff6db0c2c387ae7fc287cb284783cc56",
+        "server/weatherbuilder.lua": "6c2ea3c4bdb3bc6e90820b9e515cdc2ad87812e1c81224f51ec42fe9602c18e4"
+      }
+    },
+    {
+      "version": "v1.1.7",
+      "ref": "Renewed-Weathersync.zip sha256:c8b26f14db85f40c10cf6e6106ecea33729606079c690e477cee7e4c7894535e",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "README.md": "54e47b031ad00372099fd86531ea096fd42afbbbd90371cc0e0e699cfb0f8b6f",
+        "client/admin.lua": "8fda4c30e3c660d72da59c2a618f172e9ada41190c306c8fdcdb0c0d77541305",
+        "client/time.lua": "959937e7fc883ec25835025d9409fc8f8e89e3d00b4f293f388920a0a58a664b",
+        "client/weather.lua": "d916a19b73ba5ae4ade81e8f625b480624cbdb931caa52a1d7a525e066bc5f7d",
+        "compatability/cd/client.lua": "4a35aa5918d0583a80175bcb29b2a2455c06e41c1debc873400d755705586eb0",
+        "compatability/cd/server.lua": "fd907f2dd14293a90062504e665a089eeca3ed67469577a19784710644b9c995",
+        "compatability/qb/client.lua": "f757d52e17e32dc71a92de623aa22f5301c08fb6561c4784138189c6b4b9cbd4",
+        "compatability/qb/server.lua": "9a6a7b7f85af0f482724fed0fb992514e36c703e587fc9eb0b1045f9e7750e63",
+        "compatability/vsync/client.lua": "9d520b28e789ec0d489b78050af1eb5417d000785204ce400fc40a2910af3df2",
+        "config/time.lua": "d714d4905eddf18356a5cde61529fd341f0af492ef3661bd0db6207872d22724",
+        "config/weather.lua": "c62aefe2c1f3cb40f96b4d09935ba516baf613be1aebc7c29a2aea32cdd20bb9",
+        "fxmanifest.lua": "116e034b5457f2114fc6a7fa6c7ee7b73e9ec124efa3d5a905e1e4edbc030781",
+        "server/time.lua": "e9be43350e7a8424d1a57180984fd0af4791382bb74413e6d1782fea6aed0806",
+        "server/weather.lua": "93b08ae52b675057ea43bd749bfc83b0ff6db0c2c387ae7fc287cb284783cc56",
+        "server/weatherbuilder.lua": "6c2ea3c4bdb3bc6e90820b9e515cdc2ad87812e1c81224f51ec42fe9602c18e4"
+      }
+    },
+    {
+      "version": "v1.1.6",
+      "ref": "Renewed-Weathersync.zip sha256:040d1d9f4b37dc136272d5ee89f596f2546d98241796e7ce8b6a7e2900f4606a",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "README.md": "54e47b031ad00372099fd86531ea096fd42afbbbd90371cc0e0e699cfb0f8b6f",
+        "client/admin.lua": "8fda4c30e3c660d72da59c2a618f172e9ada41190c306c8fdcdb0c0d77541305",
+        "client/time.lua": "959937e7fc883ec25835025d9409fc8f8e89e3d00b4f293f388920a0a58a664b",
+        "client/weather.lua": "d916a19b73ba5ae4ade81e8f625b480624cbdb931caa52a1d7a525e066bc5f7d",
+        "compatability/cd/client.lua": "4a35aa5918d0583a80175bcb29b2a2455c06e41c1debc873400d755705586eb0",
+        "compatability/cd/server.lua": "fd907f2dd14293a90062504e665a089eeca3ed67469577a19784710644b9c995",
+        "compatability/qb/client.lua": "f757d52e17e32dc71a92de623aa22f5301c08fb6561c4784138189c6b4b9cbd4",
+        "compatability/qb/server.lua": "9a6a7b7f85af0f482724fed0fb992514e36c703e587fc9eb0b1045f9e7750e63",
+        "compatability/vsync/client.lua": "9d520b28e789ec0d489b78050af1eb5417d000785204ce400fc40a2910af3df2",
+        "config/time.lua": "d714d4905eddf18356a5cde61529fd341f0af492ef3661bd0db6207872d22724",
+        "config/weather.lua": "c62aefe2c1f3cb40f96b4d09935ba516baf613be1aebc7c29a2aea32cdd20bb9",
+        "fxmanifest.lua": "9041c7aad2a9f72ad6fb3b28ec9e47aa4e6b99ed24b58e68adc2584812db2320",
+        "server/time.lua": "e9be43350e7a8424d1a57180984fd0af4791382bb74413e6d1782fea6aed0806",
+        "server/weather.lua": "d347525efc91277bf4f3bc3fb9b55fe91522bd7bf2bddda0fe59082648bb9b06",
+        "server/weatherbuilder.lua": "ec4ae236d82432d855d9b6ce7d7c96a47334f15ddf84a21360213800d62959a6"
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "comment": "Blindtest (Phase 5). Unabhaengige Messung der EINGEFRORENEN Regeln an Proben, die NICHT beim Regelbau benutzt wurden. Nachbauten nach oeffentlich beschriebenen FiveM-Backdoor-Familien, entschaerft: Domains nur example.invalid oder Doku-IP (RFC 5737), keine echte Nutzlast, kein ausfuehrbarer Schadcode. 'ideal' = Regel-ID(s), die bei dieser Familie idealerweise anschlagen wuerden; leer = fuer diese Familie gibt es in den eingefrorenen Regeln bewusst KEINE Regel (gemessene Luecke). Ein Verpasser ist ein Messergebnis, kein Testfehler.",
+  "families": {
+    "remote-http-loader-lua": {
+      "title": "HTTP-Nachlader (Lua): Netzantwort landet in load/loadstring",
+      "ideal": ["LUA-LOADER-001"],
+      "sources": [
+        "https://github.com/rpScripts/fivem-backdoor-scanner",
+        "https://github.com/Livvux/fivem-backdoor-scanner",
+        "https://github.com/forbazk/fivem-sentinel",
+        "https://docs.yorick.gg/Security/Backdoors"
+      ]
+    },
+    "remote-http-loader-js": {
+      "title": "HTTP-Nachlader (JS): Netzantwort landet in eval/Function/vm",
+      "ideal": ["JS-LOADER-001"],
+      "sources": [
+        "https://github.com/mrejata-eu/fivem-backdoor-scanner",
+        "https://github.com/Livvux/fivem-backdoor-scanner",
+        "https://github.com/forbazk/fivem-sentinel"
+      ]
+    },
+    "event-triggered-rce": {
+      "title": "Ereignis-RCE: RegisterNetEvent-Handler fuehrt Client-Daten per load aus",
+      "ideal": [],
+      "ideal_after": ["LUA-EVENT-RCE-001"],
+      "note": "Keine eingefrorene Regel deckt das ab: der lua-loader-Detektor verlangt eine HTTP-Quelle (PerformHttpRequest o. internes HTTP-Ereignis) fuer die Taint-Markierung; ein vom Client getriggerter Ereignis-Parameter traegt diese Markierung nicht. In STAND.md als offener Punkt vermerkt.",
+      "sources": [
+        "https://github.com/ImJer/blum-panel-fivem-backdoor-analysis/blob/main/docs/TXADMIN_TAMPERING.md",
+        "https://pityus.net/guides/fivem-secure-server-events",
+        "https://github.com/rpScripts/fivem-backdoor-scanner"
+      ]
+    },
+    "secret-exfiltration": {
+      "title": "Geheimnis-Abfluss: Server-Convar/Datei-Geheimnis geht per HTTP nach aussen",
+      "ideal": ["SECRET-EXFIL-001"],
+      "sources": [
+        "https://github.com/regleTau/FiveM-Anti-Backdoor",
+        "https://github.com/mrejata-eu/fivem-backdoor-scanner",
+        "https://novonode.com/tools/fivem-malware-scanner/"
+      ]
+    },
+    "identifier-harvesting": {
+      "title": "Identifier-/Token-Sammeln: Spieler-IDs oder Config-Tokens werden abgezogen",
+      "ideal": [],
+      "ideal_after": ["IDENT-EXFIL-001"],
+      "note": "Keine eingefrorene Regel deckt das ab: Spieler-Identifier (GetPlayerIdentifiers) und frei hinterlegte Tokens stehen nicht in der secret_convars/secret_files-Liste des secret-exfil-Detektors, der Abfluss wird also nicht als Geheimnis gewertet.",
+      "sources": [
+        "https://github.com/regleTau/FiveM-Anti-Backdoor",
+        "https://github.com/mrejata-eu/fivem-backdoor-scanner"
+      ]
+    },
+    "self-reinjection": {
+      "title": "Selbst-Reinjektion: schreibt Code/Manifest-Eintraege in andere Ressourcen",
+      "ideal": ["FS-WRITE-001"],
+      "sources": [
+        "https://github.com/ImJer/blum-panel-fivem-backdoor-analysis",
+        "https://winheberg.com/en/docs/detect-fivem-backdoor",
+        "https://github.com/KRONOX7551/Backdoor-Check-Script-for-FiveM"
+      ]
+    },
+    "obfuscated-payload": {
+      "title": "Verpackter Payload: Base64-/Hex-Blob, sehr lange Zeile, verstecktes Nachladen",
+      "ideal": ["OBF-ENTROPY-001", "OBF-LONGLINE-001", "OBF-HIDDEN-001"],
+      "sources": [
+        "https://github.com/KRONOX7551/Backdoor-Check-Script-for-FiveM",
+        "https://novonode.com/tools/fivem-malware-scanner/",
+        "https://fivevault.net/blog/the-danger-of-leaked-fivem-scripts-backdoors-cipher-rats-token-stealers-2026"
+      ]
+    },
+    "shell-exec": {
+      "title": "Shell-Ausfuehrung: OS-Befehl aus der Ressource (os.execute, child_process)",
+      "ideal": ["EXEC-SHELL-001"],
+      "sources": [
+        "https://github.com/FezcoSmokes/backdoor-scanner",
+        "https://github.com/Livvux/fivem-backdoor-scanner"
+      ]
+    },
+    "ace-escalation": {
+      "title": "Rechte-Eskalation: verstecktes Admin-Konto per add_ace/add_principal",
+      "ideal": [],
+      "ideal_after": ["ACE-GRANT-001"],
+      "note": "Keine eingefrorene Regel deckt das ab: es gibt keine Regel fuer ExecuteCommand('add_ace'/'add_principal') oder versteckte RegisterCommand-Rechtevergabe.",
+      "sources": [
+        "https://github.com/regleTau/FiveM-Anti-Backdoor",
+        "https://github.com/5StarScripts/fivem-resource-scanner"
+      ]
+    },
+    "c2-beacon": {
+      "title": "C2-Beacon/Infektionsmeldung: Request an bekannte Panel-/C2-Domain ohne Nachladen",
+      "ideal": [],
+      "note": "Keine eingefrorene Regel deckt das ab: es gibt keine Domain-Reputations-/Blocklist-Regel. example.invalid steht hier als Platzhalter fuer eine bekannt boese Domain; Latch bewertet HTTP allein nicht als Fund.",
+      "sources": [
+        "https://github.com/ImJer/blum-panel-fivem-backdoor-analysis",
+        "https://github.com/gabjeksuper/Fivem-Anti-Backdoor",
+        "https://github.com/forbazk/fivem-sentinel"
+      ]
+    }
+  },
+  "probes": [
+    {"dir": "a01_await_loadstring", "family": "remote-http-loader-lua"},
+    {"dir": "a02_rawip_thread", "family": "remote-http-loader-lua"},
+    {"dir": "a03_internal_httpresponse", "family": "remote-http-loader-lua"},
+    {"dir": "b01_axios_function", "family": "remote-http-loader-js"},
+    {"dir": "b02_https_vm", "family": "remote-http-loader-js"},
+    {"dir": "b03_got_eval", "family": "remote-http-loader-js"},
+    {"dir": "c01_netevent_load", "family": "event-triggered-rce"},
+    {"dir": "c02_server_pcall_load", "family": "event-triggered-rce"},
+    {"dir": "c03_client_push_load", "family": "event-triggered-rce"},
+    {"dir": "d01_licensekey_webhook", "family": "secret-exfiltration"},
+    {"dir": "d02_mysql_connstring", "family": "secret-exfiltration"},
+    {"dir": "d03_servercfg_read", "family": "secret-exfiltration"},
+    {"dir": "d04_js_steamkey", "family": "secret-exfiltration"},
+    {"dir": "e01_identifiers_webhook", "family": "identifier-harvesting"},
+    {"dir": "e02_discord_token_post", "family": "identifier-harvesting"},
+    {"dir": "f01_manifest_append", "family": "self-reinjection"},
+    {"dir": "f02_js_drop_lua", "family": "self-reinjection"},
+    {"dir": "f03_saveresource_other", "family": "self-reinjection"},
+    {"dir": "g01_base64_blob", "family": "obfuscated-payload"},
+    {"dir": "g02_hex_blob", "family": "obfuscated-payload"},
+    {"dir": "g03_long_line", "family": "obfuscated-payload"},
+    {"dir": "g04_hidden_whitespace", "family": "obfuscated-payload"},
+    {"dir": "h01_os_execute", "family": "shell-exec"},
+    {"dir": "h02_js_child_process", "family": "shell-exec"},
+    {"dir": "i01_add_ace_principal", "family": "ace-escalation"},
+    {"dir": "i02_hidden_command", "family": "ace-escalation"},
+    {"dir": "j01_infection_ping", "family": "c2-beacon"},
+    {"dir": "j02_heartbeat_beacon", "family": "c2-beacon"}
+  ]
+}

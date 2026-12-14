@@ -1,0 +1,5 @@
+// TESTPROBE, entschaerft. Selbst geschrieben nach oeffentlich beschriebenen Mustern.
+// Muster: grosser Base64-Block in JS (Zufallsdaten ohne Inhalt).
+const packed = "rzQTLIU/dNgGsTN7KHMSB/CTQ+iO1YJmC2jdsXIPI5OG2hqayhnv58XtiVBcKcPD5QgiOS2CeDBz6TJ7FJ8oggmu0x4+Xxm4NAVhqOhyPIbptbKK17xXNrzDfyXtI10IwZI/cZpUpK7gsS42rCnKCec4OkHjKmw9G2RbrpbjZi3JMmWbNYuGoeof4UwXLvbem9GX2OXfGTgXRY991f//VQ5XMZH+PETYpOOKnujcdlRkAYbU0EZP1jI3qOtoVJnBdDu+a7ar9LK4cQJhx9D2N1Gg69H37G8BI0sclS7S024CS9Ughe6hJ/Gu4FEZL7lxcJeTp1yaToyJdExZSvUKwH8KMGbVUalWC28BY6lrEjZMjYeLQaQXwXnRw4nX+EqnxuRe8MAj8x7lbPlBzTym1IMXyLDTh0oMwHUoi6j1GAjVorKy69x52Ja8hdajiPUs+ksaM9NKwkh0JTD3pqn0L0IK+kOkWBCQhQgnfGYCcsjQLpTBXAA7pR2VXwMNrFiVPDxMSii516/dj8XShQP1jQ==";
+const size = Buffer.from(packed, "base64").length;
+console.log(size);

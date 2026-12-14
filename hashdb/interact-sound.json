@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "resource": "interact-sound",
+  "source": "https://github.com/plunkettscott/interact-sound",
+  "license": "MIT",
+  "releases": [
+    {
+      "version": "0.5",
+      "ref": "source archive of the tag sha256:26b422b4e7e2aca813ebdd7d60da315c950d03e371952d69c27d0e8735bc6e97",
+      "origin": "source-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "82c8c2f8681ebe71192d449ddcc063517bf7a584345f6c9d2548673e4d67afa6",
+        "README.md": "e68befa09ecdd0c73130732ed8f88c660257e2b13f8e9aea87fc6f1eae071ffe",
+        "client/html/index.html": "6c798612d7aeb90feca678d26d32641c00ea5a100beca24066b668818638ec5f",
+        "client/html/sounds/demo.ogg": "f2f5a698311dff1f6d1ffd2bfb4a7ccadcbe655bd3075cb0758f41793fdbf13f",
+        "client/main.lua": "0ac1f14b6361728e643fbb6f11c5a6dc1666ab08c825bbaf3220e0ba8a1df423",
+        "fxmanifest.lua": "8b041ba24a2d31c12ab9ac9f22a24832d8809f2b7e0c989ff642f6bf28694483",
+        "server/main.lua": "d9a1cb5d4f57b5841b48fc0d10029e9ca833cf5e7e68a4a566783f7c46a3a62c"
+      }
+    },
+    {
+      "version": "0.4.1",
+      "ref": "source archive of the tag sha256:291fd3f80843319306969d6aec9373895ee67dd2d565d7119431154493113390",
+      "origin": "source-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "82c8c2f8681ebe71192d449ddcc063517bf7a584345f6c9d2548673e4d67afa6",
+        "README.md": "e68befa09ecdd0c73130732ed8f88c660257e2b13f8e9aea87fc6f1eae071ffe",
+        "__resource.lua": "3b9a2cc7b5d54c1d412f89eb6a5c246e0c77291da70869abb781d38e96d0b8a8",
+        "client/html/index.html": "6c798612d7aeb90feca678d26d32641c00ea5a100beca24066b668818638ec5f",
+        "client/html/sounds/demo.ogg": "f2f5a698311dff1f6d1ffd2bfb4a7ccadcbe655bd3075cb0758f41793fdbf13f",
+        "client/main.lua": "3b84d36e93403c6f6aba4246a220bb550022bb37645ceb72dde4afb83f4af391",
+        "server/main.lua": "f148da1370ffca7cbdfb59dcacada66c3e87245db40ec4cdbdcfa3bd6c405bf7"
+      }
+    },
+    {
+      "version": "0.4",
+      "ref": "source archive of the tag sha256:a99932c541897399cd9aae0a49e1d4e6d23451eab699e3e8ffb181af66c0579c",
+      "origin": "source-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "LICENSE": "82c8c2f8681ebe71192d449ddcc063517bf7a584345f6c9d2548673e4d67afa6",
+        "README.md": "e68befa09ecdd0c73130732ed8f88c660257e2b13f8e9aea87fc6f1eae071ffe",
+        "__resource.lua": "3b9a2cc7b5d54c1d412f89eb6a5c246e0c77291da70869abb781d38e96d0b8a8",
+        "client/html/index.html": "6c798612d7aeb90feca678d26d32641c00ea5a100beca24066b668818638ec5f",
+        "client/html/sounds/demo.ogg": "f2f5a698311dff1f6d1ffd2bfb4a7ccadcbe655bd3075cb0758f41793fdbf13f",
+        "client/main.lua": "c13d30f80eb0168761190f71c1594cecb82b1e721e937093e7ab5b52d22e2487",
+        "server/main.lua": "f148da1370ffca7cbdfb59dcacada66c3e87245db40ec4cdbdcfa3bd6c405bf7"
+      }
+    }
+  ]
+}

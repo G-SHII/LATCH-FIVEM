@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "resource": "PolyZone",
+  "source": "https://github.com/mkafrin/PolyZone",
+  "license": "MIT",
+  "releases": [
+    {
+      "version": "v2.6.2",
+      "ref": "PolyZone.zip sha256:8164038fc83c3a1ba82987cb535ef3c73284822831fe8b3d170e196b01f0919e",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        ".gitignore": "24c86b26297e268c9f53597af61c93dd6c938128b7733769bbe6b0ad4e3a9fdd",
+        "BoxZone.lua": "4f0e71d576ae60a4d1d3238afceb269d171a745ee198f0ba80249eddc31f7fc4",
+        "CircleZone.lua": "a560f1e3029a182ec8bcc6905a623284740031a978e593a581a1494621e6d22c",
+        "ComboZone.lua": "e6207233f04f2d666bf7591781511f7bb1a01e03312d44c0cac4860e5a522619",
+        "EntityZone.lua": "0f646aa2a28884e489426ecb56d6dc83d3165abdb77adc93e4596cbebdcac5d8",
+        "LICENSE": "f1e9cd0a846ad3d600b68c9c7c9e6cdb77c6904e7bdc2db879062c9b705c2878",
+        "README.md": "eaf5621eab15772e3f09e178bc34df42023da304276d19739cbd556cebb3d058",
+        "client.lua": "33198f53b041f2411642632e00d6f889025623fa061bf1859dec1e5bee0246f3",
+        "creation/client/BoxZone.lua": "ea1e17b42da8b870eb55318dc0936fdc67df4bdeaf99486996698eb22aa7e051",
+        "creation/client/CircleZone.lua": "c21e51a83d31cade6b18f773b640d050c0a4c369d2d4f10873b1b161088b6458",
+        "creation/client/PolyZone.lua": "ae6dae12bf86b74d2fc40e15386643777b40a61facec919b82b15abe049c56dc",
+        "creation/client/commands.lua": "fe2742e16f7bba9ee89e6e57a11a92b558425be45e00229dad7ae569cc7fafc8",
+        "creation/client/creation.lua": "58ad0c57830eb11c2f906ff322b1c9a21d25db706d4118183c312028588e04d5",
+        "creation/client/utils.lua": "6d5b45cc0519ab774dff4d39f76659d70362ccbee4ddb4b36092660ab89c3d1a",
+        "creation/server/config.lua": "4218f34d8160a359ba76833723f6093804f141f18333d724cf20aabfc1278c47",
+        "creation/server/creation.lua": "4c748d4f4ae0d5eceea1a1561fc3e9ae3e6003d28f05209ca4d32081ce334f80",
+        "fxmanifest.lua": "ed77005ce086b3dec3016d2204f4a2a7805175a1fd4b09d7b0d5c6f16139e597",
+        "server.lua": "dd703e90ab2b42da0d09a4adb281475c67eb77c05962ab3a043a7c534260ec6e"
+      }
+    },
+    {
+      "version": "v2.6.1",
+      "ref": "PolyZone.zip sha256:88917cd8212b5e3598d7e3582d4402674af21b4428a8f72431505807141327ad",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "BoxZone.lua": "35354f50968f96e3d4bc2161c80e51bf31afc110aa937c3a2fe565fc23f5920c",
+        "CircleZone.lua": "0e8f637e5e62b5a79b81e33b1f34d2bc901fd6d22f28eecbf0431acf9eede936",
+        "ComboZone.lua": "4bd90163a0a52279d101c15ee4fa3fd21826b5dff9b9add714413472f5d94f2e",
+        "EntityZone.lua": "662e83999717d465be72ba6bfcaa56f197732844312b426e1174fc5a17e75bc3",
+        "LICENSE": "f1e9cd0a846ad3d600b68c9c7c9e6cdb77c6904e7bdc2db879062c9b705c2878",
+        "README.md": "eaf5621eab15772e3f09e178bc34df42023da304276d19739cbd556cebb3d058",
+        "client.lua": "22165baa18a5bc3052ae07d28bc10b603337cdf373f60247efad0eadbc97755c",
+        "creation/client/BoxZone.lua": "ea1e17b42da8b870eb55318dc0936fdc67df4bdeaf99486996698eb22aa7e051",
+        "creation/client/CircleZone.lua": "c21e51a83d31cade6b18f773b640d050c0a4c369d2d4f10873b1b161088b6458",
+        "creation/client/PolyZone.lua": "ae6dae12bf86b74d2fc40e15386643777b40a61facec919b82b15abe049c56dc",
+        "creation/client/commands.lua": "fe2742e16f7bba9ee89e6e57a11a92b558425be45e00229dad7ae569cc7fafc8",
+        "creation/client/creation.lua": "f8c4fca3a3238cea2f53416f00bd55aa4878d1551cb38b40056d7cab5d84f6ba",
+        "creation/client/utils.lua": "6d5b45cc0519ab774dff4d39f76659d70362ccbee4ddb4b36092660ab89c3d1a",
+        "creation/server/creation.lua": "5c300ffcefb48c7e6f0610e583ff0305d643c60ad519943f066653c34a48499d",
+        "fxmanifest.lua": "55e641f77ff68d8320c71ac67ddc90cbb5fbd9d20f1eba39e27ccbcc095238b0",
+        "server.lua": "dd703e90ab2b42da0d09a4adb281475c67eb77c05962ab3a043a7c534260ec6e"
+      }
+    },
+    {
+      "version": "v2.6.0",
+      "ref": "PolyZone.zip sha256:d69a758ec4fd65b03f0d076f733ef7fe6eafc45e824368a913dfe180889ab412",
+      "origin": "release-zip",
+      "hash": "sha256-text-lf",
+      "files": {
+        "BoxZone.lua": "ba18ff97f05ed3ecda85bd9ca73b468198dcdaa06ac00765d805e05da9007bdc",
+        "CircleZone.lua": "ba2ddbbdc58f3ce792fe7552d8d4ec6720ad6bf9c8ff1bc584da70634047c6a6",
+        "ComboZone.lua": "bd7b872adc57ae5157ec39cc29e586f8ea8d3b5dd6990eecdffa2fc49c80b2a4",
+        "EntityZone.lua": "57e8e45ad0ac60a3269055c004889e17e3d76a27eec0f61668e906b204cf285a",
+        "LICENSE": "f1e9cd0a846ad3d600b68c9c7c9e6cdb77c6904e7bdc2db879062c9b705c2878",
+        "README.md": "36a1798ed8e604914b2f998e22047864a0e16783fbc6d95382e54ec03f070b6b",
+        "client.lua": "2c44281d9cf11959b5956395db483ff894acc28eab833f44ed2a6b2442e6e954",
+        "creation/client/BoxZone.lua": "21d03cd621abd7b07f1f980a567073058fad23e8b428a1911160c4dd2b619103",
+        "creation/client/CircleZone.lua": "965f1d3536d2c83732fdfc1a06df5df71690bf7e9a271a6e18d8435b091dc592",
+        "creation/client/PolyZone.lua": "ae6dae12bf86b74d2fc40e15386643777b40a61facec919b82b15abe049c56dc",
+        "creation/client/commands.lua": "fe2742e16f7bba9ee89e6e57a11a92b558425be45e00229dad7ae569cc7fafc8",
+        "creation/client/creation.lua": "860b61a77a8b92c143eea322060637292cba73855f5e3dfe86bffbeda1693592",
+        "creation/client/utils.lua": "8a94c9a531f9feeed5568240b2e350bdb0ebf6a5a47ea7f2f8d16725b6c43c76",
+        "creation/server/creation.lua": "5c300ffcefb48c7e6f0610e583ff0305d643c60ad519943f066653c34a48499d",
+        "fxmanifest.lua": "74967d5252bf847c9cc3aad404d4e4cceaada1c49bb428e6892bc4815e7b81ff",
+        "server.lua": "dd703e90ab2b42da0d09a4adb281475c67eb77c05962ab3a043a7c534260ec6e"
+      }
+    }
+  ]
+}

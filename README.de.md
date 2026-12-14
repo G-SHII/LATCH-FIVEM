@@ -26,8 +26,8 @@ oder für Windows und Linux zusammen nach `dist/`:
 
 Es gibt keine Fremdpakete, nur die Go-Standardbibliothek.
 
-Icon, Versionsinfo und Manifest von `latch.exe` stecken in
-`cmd/latch/rsrc_windows_amd64.syso`, das `go build` von selbst einbindet. Neu erzeugen
+Icon, Versionsinfo und Manifest von `latch.exe` und `latch-db.exe` stecken in
+`rsrc_windows_amd64.syso` in `cmd/latch` und `cmd/latch-db`, das `go build` von selbst einbindet. Neu erzeugen
 (etwa für eine neue Version) mit `sh scripts/winres.sh 0.3.0`, das holt sich das
 Werkzeug go-winres. Das Icon zeichnet `go run ./scripts/mkicon cmd/latch/winres/icon.ico`.
 

@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -37,7 +38,14 @@ type htmlTile struct {
 	Count, Pct      int
 }
 
+type htmlRes struct {
+	Name                        string
+	Critical, High, Medium, Low int
+}
+
 type htmlData struct {
+	Resources    []htmlRes
+	MoreRes      int
 	Version      string
 	Verdict      string // critical, high, ok
 	Serious      int
@@ -56,7 +64,7 @@ type htmlData struct {
 // (kein Skript, keine Schrift, kein Bild aus dem Netz), sortiert nach Schweregrad.
 func HTML(w io.Writer, res *engine.Result, set *rules.Set) error {
 	d := htmlData{
-		Root:         shortHome(res.Root),
+		Root:         ShortHome(res.Root),
 		Generated:    time.Now().Format("2006-01-02 15:04"),
 		Stats:        res.Stats,
 		Unverifiable: res.Unverifiable,
@@ -108,6 +116,7 @@ func HTML(w io.Writer, res *engine.Result, set *rules.Set) error {
 		}
 		d.Tiles = append(d.Tiles, htmlTile{sev, SeverityLabel(sev), n, pct})
 	}
+	d.Resources, d.MoreRes = resourceTable(res.Findings, 15)
 	for _, r := range set.Rules {
 		if perRule[r.ID] > 0 {
 			d.Rules = append(d.Rules, htmlRule{r.ID, SeverityLabel(r.Severity), r.Severity, r.Title, r.Description, perRule[r.ID]})
@@ -188,6 +197,8 @@ table { border-collapse:separate; border-spacing:0; width:100%; background:var(-
 th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
 th { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; background:var(--card2); }
 tr:last-child td { border-bottom:0; }
+td.num, th.num { text-align:right; width:90px; font-variant-numeric:tabular-nums; font-weight:700; }
+td.num.critical { color:var(--critical); } td.num.high { color:var(--high); } td.num.medium { color:var(--medium); } td.num.low { color:var(--low); }
 details.low > summary { cursor:pointer; list-style:none; }
 details.low > summary::-webkit-details-marker { display:none; }
 details.low > summary h2::before { content:"▸"; transition:transform .15s; }
@@ -235,6 +246,15 @@ footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px;
 {{if .Stats.DevFolderLow}}<li>Low findings in development folders (.github, .vscode, .idea) not shown: {{.Stats.DevFolderLow}}</li>{{end}}
 </ul>
 
+{{if .Resources}}
+<h2>Check these resources first</h2>
+<table class="res-table">
+<tr><th>Resource</th><th class="num">Critical</th><th class="num">High</th><th class="num">Medium</th><th class="num">Low</th></tr>
+{{range .Resources}}<tr><td class="path">{{.Name}}</td><td class="num critical">{{if .Critical}}{{.Critical}}{{end}}</td><td class="num high">{{if .High}}{{.High}}{{end}}</td><td class="num medium">{{if .Medium}}{{.Medium}}{{end}}</td><td class="num low">{{if .Low}}{{.Low}}{{end}}</td></tr>
+{{end}}</table>
+{{if .MoreRes}}<p class="muted">{{.MoreRes}} more resource{{if ne .MoreRes 1}}s{{end}} with findings, see the list below.</p>{{end}}
+{{end}}
+
 {{if .Unverifiable}}
 <h2>Not verifiable</h2>
 <p class="muted">No finding, but no all-clear either: these files are encrypted (Asset Escrow) or binary. No static scanner can see what is inside them.</p>
@@ -276,9 +296,9 @@ footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px;
 </body>
 </html>`))
 
-// shortHome ersetzt den Benutzerordner durch ~, damit ein geteilter Bericht nicht den
+// ShortHome ersetzt den Benutzerordner durch ~, damit ein geteilter Bericht nicht den
 // Windows-Benutzernamen verrät.
-func shortHome(p string) string {
+func ShortHome(p string) string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return p
@@ -290,4 +310,57 @@ func shortHome(p string) string {
 		return "~" + string(filepath.Separator) + rel
 	}
 	return p
+}
+
+// resourceTable listet Ressourcen mit mindestens einem mittleren Fund, die schlimmsten
+// zuerst. Ressourcen nur mit niedrigen Funden bleiben weg, sonst wird die Tabelle bei
+// großen Servern lang und nichtssagend. Mehr als max werden nur gezählt.
+func resourceTable(findings []engine.Finding, max int) ([]htmlRes, int) {
+	by := map[string]*htmlRes{}
+	for _, f := range findings {
+		name := f.Resource
+		if name == "" {
+			name = "(outside any resource)"
+		}
+		r := by[name]
+		if r == nil {
+			r = &htmlRes{Name: name}
+			by[name] = r
+		}
+		switch f.Severity {
+		case "critical":
+			r.Critical++
+		case "high":
+			r.High++
+		case "medium":
+			r.Medium++
+		default:
+			r.Low++
+		}
+	}
+	var list []htmlRes
+	for _, r := range by {
+		if r.Critical+r.High+r.Medium > 0 {
+			list = append(list, *r)
+		}
+	}
+	sort.Slice(list, func(i, j int) bool {
+		a, b := list[i], list[j]
+		if a.Critical != b.Critical {
+			return a.Critical > b.Critical
+		}
+		if a.High != b.High {
+			return a.High > b.High
+		}
+		if a.Medium != b.Medium {
+			return a.Medium > b.Medium
+		}
+		return a.Name < b.Name
+	})
+	more := 0
+	if len(list) > max {
+		more = len(list) - max
+		list = list[:max]
+	}
+	return list, more
 }

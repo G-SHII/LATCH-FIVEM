@@ -28,11 +28,17 @@ Es gibt keine Fremdpakete, nur die Go-Standardbibliothek.
 
 ## Benutzen
 
-Unter Windows geht's ohne Kommandozeile: den `resources`-Ordner auf `latch.exe` ziehen.
-Ein Fenster zeigt das Ergebnis, der volle Bericht geht im Browser auf. Bei Doppelklick
-auf `latch.exe` fragt das Programm nach dem Ordner. Der Bericht landet in
-`%TEMP%\latch-reports`, nie im gescannten Ordner. Im Terminal geht dasselbe mit
-`latch <ordner>`.
+Unter Windows geht's ohne Kommandozeile: den `resources`-Ordner, eine einzelne Ressource
+oder eine heruntergeladene `.zip` auf `latch.exe` ziehen. Ein Fenster zeigt das Ergebnis,
+der volle Bericht geht im Browser auf. Bei Doppelklick auf `latch.exe` fragt das Programm
+nach dem Ordner, und nach jedem Scan kannst du den nächsten reinziehen. Der Bericht landet
+in `%TEMP%\latch-reports`, nie im gescannten Ordner. Eine ZIP wird in einen temporären
+Ordner entpackt, der nach dem Scan wieder weg ist; die ZIP selbst bleibt unverändert.
+Im Terminal geht dasselbe mit `latch <ordner oder zip>`.
+
+Die Programme sind noch nicht signiert, deshalb kann Windows SmartScreen beim ersten Start
+warnen. Download mit `SHA256SUMS.txt` abgleichen, dann „Weitere Informationen“ und
+„Trotzdem ausführen“.
 
     latch scan <pfad-zu-resources>
     latch scan <pfad> --json

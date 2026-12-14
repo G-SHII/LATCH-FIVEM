@@ -45,11 +45,16 @@ There are no third-party packages, only the Go standard library.
 
 ## Usage
 
-No command line needed on Windows: drag your `resources` folder onto `latch.exe`.
-A window shows the result and the full report opens in your browser. Double-clicking
-`latch.exe` asks for the folder instead. The report is saved to
-`%TEMP%\latch-reports`, never into the scanned folder. The same works with
-`latch <folder>` in a terminal.
+No command line needed on Windows: drag your `resources` folder, a single resource
+or a downloaded `.zip` onto `latch.exe`. A window shows the result and the full report
+opens in your browser. Double-clicking `latch.exe` asks for the folder instead, and
+after each scan you can drag in the next one. The report is saved to
+`%TEMP%\latch-reports`, never into the scanned folder. A zip is unpacked into a
+temporary folder that is removed after the scan; the zip itself stays untouched.
+The same works with `latch <folder or zip>` in a terminal.
+
+The programs are not code-signed yet, so Windows SmartScreen may warn on first start.
+Check the download against `SHA256SUMS.txt`, then choose "More info" and "Run anyway".
 
     latch scan <path-to-resources>
     latch scan <path> --json

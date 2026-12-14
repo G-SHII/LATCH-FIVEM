@@ -22,8 +22,8 @@ var version = "0.2.0-dev"
 const usage = `latch %s – static backdoor scanner for FiveM resources
 
 Usage:
-  latch <folder>                   scan a folder and open the report in the browser
-                                   (same as dragging the folder onto latch.exe)
+  latch <folder|file|zip>          scan and open the report in the browser
+                                   (same as dragging it onto latch.exe)
   latch scan <path> [options]      scan a resources folder
   latch verify <resource> [--name <n>] [--version <v>] [--db <dir>] [--json]
                                            compare a resource with a known original
@@ -78,7 +78,9 @@ func splitArgs(args []string, boolFlags map[string]bool) (flags, pos []string) {
 func run(args []string, stdout, stderr io.Writer) int {
 	// Doppelklick im Explorer (eigenes Fenster, keine Argumente) oder Ordner auf die
 	// exe gezogen: einfacher Modus mit Übersicht und Bericht im Browser.
-	if (len(args) == 0 && ownConsole()) || isPathArg(args) {
+	// Im eigenen Fenster landet auch ein unbekanntes Argument (etwa ein verschobener
+	// Ordner) im einfachen Modus, damit die Meldung lesbar bleibt.
+	if isPathArg(args) || (ownConsole() && (len(args) == 0 || !isCommand(args[0]))) {
 		return runInteractive(args, os.Stdin, stdout, ownConsole())
 	}
 	if len(args) == 0 {

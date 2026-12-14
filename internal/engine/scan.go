@@ -240,7 +240,7 @@ func Scan(root string, opt Options) (*Result, error) {
 	if res.Findings == nil {
 		res.Findings = []Finding{}
 	}
-	res.Verdicts = computeVerdicts(absRoot, res.Findings)
+	res.Verdicts = computeVerdicts(absRoot, res.Findings, res.Resources)
 	res.Stats.DurationMillis = time.Since(start).Milliseconds()
 	return res, nil
 }

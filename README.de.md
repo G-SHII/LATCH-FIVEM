@@ -68,7 +68,8 @@ in Code, der wirklich läuft, bleibt voll.
 zählt unabhängige Indizien zusammen, gefährliches Verhalten plus der Versuch, es zu
 verstecken, zu einem Wert von 0 bis 100. Ab 75 heißt eine Ressource „likely backdoor“, ab
 90 „backdoor“. Bei 47 beliebten freien Ressourcen bekam keine einzige eines der beiden
-Etiketten. Wie streng das ist und wie es gemessen wird: [reports/README.md](reports/README.md)
+Etiketten. Latch kennt außerdem die Originaldateien von 22 beliebten Ressourcen: Sitzt ein
+Nachlader in einer Datei, die vom Original abweicht, gilt das sofort als Backdoor. Wie streng das ist und wie es gemessen wird: [reports/README.md](reports/README.md)
 (englisch).
 
 **Es sagt dir, was es nicht sehen kann.** Escrow-verschlüsselte und binäre Dateien stehen je

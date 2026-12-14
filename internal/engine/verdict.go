@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"latch/hashdb"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -42,13 +43,21 @@ var (
 	reHexEscapes = regexp.MustCompile(`(\\x[0-9a-fA-F]{2}){6,}|(\\\d{2,3}){6,}|(\\u00[0-9a-fA-F]{2}){6,}`)
 	reDecode     = regexp.MustCompile(`\batob\s*\(|Buffer\.from\([^)]{0,200}['"](base64|hex)['"]|base64[._]?[dD]ecode|\bbxor\b|\^\s*0x[0-9a-fA-F]+`)
 	// Ziele, die ehrlicher Code so gut wie nie zum Nachladen von Code benutzt
+	reWebhook   = regexp.MustCompile(`(?i)discord(app)?\.com/api/webhooks`)
+	reLongWait  = regexp.MustCompile(`\b(Wait|Citizen\.Wait)\s*\(\s*\d{4,}\s*\)|set(Timeout|Interval)\s*\([^;]{0,400},\s*\d{4,}\s*\)|SetTimeout\s*\(\s*\d{4,}`)
 	reShadyHost = regexp.MustCompile(`(?i)https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|pastebin\.com/raw|hastebin|paste\.ee/r|cdn\.discordapp\.com/attachments|rentry\.(co|org)/[^\s'"]*/raw`)
 )
 
 func isLoader(id string) bool { return id == "LUA-LOADER-001" || id == "JS-LOADER-001" }
 
 // computeVerdicts bewertet jede Ressource mit mindestens einem hohen oder kritischen Fund.
-func computeVerdicts(root string, findings []Finding) []Verdict {
+func computeVerdicts(root string, findings []Finding, resources []ResourceInfo) []Verdict {
+	resPath := map[string]string{}
+	for _, r := range resources {
+		resPath[r.Name] = filepath.ToSlash(r.Path)
+	}
+	// die mitgelieferte Datenbank bekannter Originale, rein lokal
+	db, _ := hashdb.Load("")
 	by := map[string][]Finding{}
 	for _, f := range findings {
 		key := f.Resource
@@ -59,7 +68,7 @@ func computeVerdicts(root string, findings []Finding) []Verdict {
 	}
 	out := []Verdict{}
 	for name, fs := range by {
-		if v, ok := verdictFor(root, name, fs); ok {
+		if v, ok := verdictFor(root, name, fs, resPath[name], db); ok {
 			out = append(out, v)
 		}
 	}
@@ -72,7 +81,62 @@ func computeVerdicts(root string, findings []Finding) []Verdict {
 	return out
 }
 
-func verdictFor(root, name string, fs []Finding) (Verdict, bool) {
+// originalCheck vergleicht eine Ressource mit den bekannten Originalen gleichen Namens.
+// Es sucht das Release, das am besten passt. Nur wenn fast alle Dateien damit
+// übereinstimmen (die Ressource also wirklich dieses Release ist und nicht eine andere
+// Version), sagt es etwas aus, dass einzelne Dateien abweichen.
+type originalCheck struct {
+	version string
+	files   map[string]string // Hashes des passenden Releases
+	local   map[string]string
+}
+
+func checkOriginal(db *hashdb.DB, name, absDir string) *originalCheck {
+	if db == nil || absDir == "" {
+		return nil
+	}
+	e := db.Entries[strings.ToLower(name)]
+	if e == nil {
+		return nil
+	}
+	local, err := hashdb.HashDir(absDir)
+	if err != nil {
+		return nil
+	}
+	var best *originalCheck
+	bestSame := -1
+	for _, rel := range e.Releases {
+		same, both := 0, 0
+		for f, h := range rel.Files {
+			if lh, ok := local[f]; ok {
+				both++
+				if lh == h {
+					same++
+				}
+			}
+		}
+		// mindestens 3 gemeinsame Dateien, höchstens eine oder 10 Prozent davon verändert
+		if both >= 3 && both-same <= max(1, both/10) && same > bestSame {
+			bestSame = same
+			best = &originalCheck{version: rel.Version, files: rel.Files, local: local}
+		}
+	}
+	return best
+}
+
+// state: "original", "modified" (im Release vorhanden, anderer Inhalt) oder "added".
+func (c *originalCheck) state(relInRes string) string {
+	h, ok := c.files[relInRes]
+	switch {
+	case !ok:
+		return "added"
+	case h == c.local[relInRes]:
+		return "original"
+	}
+	return "modified"
+}
+
+func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (Verdict, bool) {
 	v := Verdict{Resource: name}
 	add := func(points int, text string) {
 		v.Score += points
@@ -133,6 +197,32 @@ func verdictFor(root, name string, fs []Finding) (Verdict, bool) {
 	default:
 		return v, false
 	}
+	// Bekannte Ressource, die bis auf einzelne Dateien dem Original entspricht, und der
+	// gefährliche Code sitzt genau in einer Datei, die nicht aus dem Original stammt:
+	// so sieht eine nachträglich infizierte Ressource aus.
+	if oc := checkOriginal(db, name, filepath.Join(root, filepath.FromSlash(resDir))); oc != nil && resDir != "" {
+		prefix := strings.TrimSuffix(resDir, "/") + "/"
+		for i := range fs {
+			f := &fs[i]
+			if f.Severity != "critical" && f.Severity != "high" {
+				continue
+			}
+			if !isLoader(f.RuleID) && f.RuleID != "SECRET-EXFIL-001" && f.RuleID != "LUA-EVENT-RCE-001" {
+				continue
+			}
+			st := oc.state(strings.TrimPrefix(filepath.ToSlash(f.File), prefix))
+			if st == "original" {
+				continue
+			}
+			core = f
+			if st == "modified" {
+				add(35, "this file differs from the original "+name+" "+oc.version+", the rest of the resource matches it")
+			} else {
+				add(35, "this file is not part of the original "+name+" "+oc.version+", the rest of the resource matches it")
+			}
+			break
+		}
+	}
 	v.File, v.Line = core.File, core.Line
 
 	// 2. Verstecken: Indizien, dass jemand nicht will, dass man es sieht.
@@ -151,6 +241,12 @@ func verdictFor(root, name string, fs []Finding) (Verdict, bool) {
 		}
 		if loader && reShadyHost.MatchString(s) {
 			add(15, "loads from a paste site, a Discord attachment or a bare IP address")
+		}
+		if loader && reLongWait.MatchString(s) {
+			add(10, "waits before it fetches the code")
+		}
+		if core.RuleID == "SECRET-EXFIL-001" && reWebhook.MatchString(s) {
+			add(20, "the secrets go to a Discord webhook")
 		}
 	}
 	if has("OBF-HIDDEN-001") != nil {

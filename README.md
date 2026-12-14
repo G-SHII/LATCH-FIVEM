@@ -65,7 +65,9 @@ runs keeps its full severity.
 **It says "backdoor" only when it is sure.** A single finding never earns that word.
 Latch adds up independent signs, dangerous behaviour plus an attempt to hide it, into
 a score out of 100. From 75 a resource is a "likely backdoor", from 90 a "backdoor".
-On 47 popular free resources not one got either label. How strict the rating is and
+On 47 popular free resources not one got either label. Latch also knows the original
+files of 22 popular resources: a loader in a file that differs from the original is
+rated as a backdoor straight away. How strict the rating is and
 how it is measured: [reports/README.md](reports/README.md).
 
 **It tells you what it cannot see.** Escrow-encrypted and binary files are listed per

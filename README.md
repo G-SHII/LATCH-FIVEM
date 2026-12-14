@@ -11,7 +11,7 @@
 ![Windows, Linux, macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555)
 ![No network](https://img.shields.io/badge/network-none-2ea44f)
 
-[Quick start](#quick-start) · [What it finds](#what-it-finds) · [How it works](#how-it-works) · [Command line](#command-line) · [FAQ](#faq) · [Deutsch](README.de.md)
+[Quick start](#quick-start) · [What it finds](#what-it-finds) · [How it works](#how-it-works) · [Command line](#command-line) · [Reports](reports/README.md) · [FAQ](#faq) · [Deutsch](README.de.md)
 
 </div>
 
@@ -22,10 +22,11 @@ you start the server and tells you which ones do that.
 
 ![Latch window after scanning a resources folder](docs/window.jpg)
 
-In this example Latch finds the loader hidden in `free_cardealer/server/version.lua`,
-even though its address is spelled out as a list of character codes. The second
-finding, `io.popen` in ox_doorlock, is real but harmless: it lists door files. That is
-the job of a finding: show you where to look.
+In this example Latch rates `free_cardealer` as a likely backdoor: its "update check"
+runs whatever the server sends back, and the address is spelled out as a list of
+character codes so nobody finds it by searching. The second finding, `io.popen` in
+ox_doorlock, is real but harmless: it lists door files. It stays a finding and gets no
+backdoor rating.
 
 ## Quick start
 
@@ -60,6 +61,12 @@ loader split over three files is still one finding.
 **It knows what FiveM runs.** Files that are not in the manifest and that no script loads
 (build scripts, CI actions, demo tools) are lowered to low. A finding in code that actually
 runs keeps its full severity.
+
+**It says "backdoor" only when it is sure.** A single finding never earns that word.
+Latch adds up independent signs, dangerous behaviour plus an attempt to hide it, into
+a score out of 100. From 75 a resource is a "likely backdoor", from 90 a "backdoor".
+On 47 popular free resources not one got either label. How strict the rating is and
+how it is measured: [reports/README.md](reports/README.md).
 
 **It tells you what it cannot see.** Escrow-encrypted and binary files are listed per
 resource as "not verifiable" instead of being silently counted as clean.

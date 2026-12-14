@@ -229,7 +229,29 @@ func scanOneInteractive(dir, shown string, set *rules.Set, stdout io.Writer, p p
 		counts[f.Severity]++
 	}
 	serious := counts["critical"] + counts["high"]
+	strong := report.StrongVerdicts(res.Verdicts)
 	switch {
+	case len(strong) > 0:
+		head := fmt.Sprintf("▲ BACKDOOR FOUND IN %d RESOURCE%s", len(strong), plural(len(strong)))
+		if strong[0].Level != "confirmed" {
+			head = fmt.Sprintf("▲ %d RESOURCE%s LOOK%s LIKE A BACKDOOR", len(strong), plural(len(strong)), map[bool]string{true: "S", false: ""}[len(strong) == 1])
+		}
+		box(stdout, p, colCritical, []string{
+			head,
+			"Do not start the server. Remove or replace what is",
+			"listed below, then scan again.",
+		})
+		fmt.Fprintln(stdout)
+		for i, v := range strong {
+			if i == 5 {
+				fmt.Fprintf(stdout, "  %s\n", p.c(colDim, fmt.Sprintf("… and %d more in the report", len(strong)-5)))
+				break
+			}
+			fmt.Fprintf(stdout, "  %s %s  %s\n", p.c("48;2;200;40;40;38;2;255;255;255;1", fmt.Sprintf(" %s %d/100 ", report.VerdictLabel(v.Level), v.Score)), p.c(colBold, v.Resource), p.c(colDim, fmt.Sprintf("%s:%d", v.File, v.Line)))
+			for _, s := range v.Signals {
+				fmt.Fprintf(stdout, "      %s %s\n", p.c(colCritical, "+"), s.Text)
+			}
+		}
 	case counts["critical"] > 0:
 		box(stdout, p, colCritical, []string{
 			fmt.Sprintf("▲ %d CRITICAL, %d HIGH", counts["critical"], counts["high"]),

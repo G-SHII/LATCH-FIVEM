@@ -9,7 +9,11 @@
     "patterns": [
       "Enchanced_Tabs",
       "\\bhelpCode\\b",
-      "cipher-panel\\."
+      "cipher-panel\\.",
+      "ciphercheats\\.",
+      "blum-panel\\.",
+      "warden-panel\\.",
+      "thedreamoffivem\\."
     ]
   }
 }

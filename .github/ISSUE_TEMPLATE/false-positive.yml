@@ -1,0 +1,24 @@
+name: False positive
+description: Latch rated a clean resource as backdoor or likely backdoor
+title: "[false positive] <resource name>"
+labels: ["false-positive"]
+body:
+  - type: input
+    id: resource
+    attributes:
+      label: Resource name, version and public link
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Latch output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this code legitimate?
+    validations:
+      required: true

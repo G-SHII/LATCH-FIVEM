@@ -43,7 +43,15 @@ type htmlRes struct {
 	Critical, High, Medium, Low int
 }
 
+type htmlVerdict struct {
+	engine.Verdict
+	Label string
+}
+
 type htmlData struct {
+	Verdicts     []htmlVerdict
+	Strong       int
+	StrongTop    string
 	Resources    []htmlRes
 	MoreRes      int
 	Version      string
@@ -117,6 +125,13 @@ func HTML(w io.Writer, res *engine.Result, set *rules.Set) error {
 		d.Tiles = append(d.Tiles, htmlTile{sev, SeverityLabel(sev), n, pct})
 	}
 	d.Resources, d.MoreRes = resourceTable(res.Findings, 15)
+	for _, v := range StrongVerdicts(res.Verdicts) {
+		d.Verdicts = append(d.Verdicts, htmlVerdict{v, VerdictLabel(v.Level)})
+	}
+	d.Strong = len(d.Verdicts)
+	if d.Strong > 0 {
+		d.StrongTop = d.Verdicts[0].Level
+	}
 	for _, r := range set.Rules {
 		if perRule[r.ID] > 0 {
 			d.Rules = append(d.Rules, htmlRule{r.ID, SeverityLabel(r.Severity), r.Severity, r.Title, r.Description, perRule[r.ID]})
@@ -204,6 +219,17 @@ details.low > summary::-webkit-details-marker { display:none; }
 details.low > summary h2::before { content:"▸"; transition:transform .15s; }
 details.low[open] > summary h2::before { transform:rotate(90deg); }
 details.low > summary .muted { font-size:13px; font-weight:400; letter-spacing:0; }
+.verdict-card { display:flex; gap:18px; background:var(--critical-bg); border:1px solid var(--critical); border-radius:12px; padding:16px 18px; margin:0 0 10px; box-shadow:var(--shadow); }
+.verdict-card.likely { background:var(--high-bg); border-color:var(--high); }
+.verdict-card .score { flex:none; width:78px; text-align:center; align-self:center; color:var(--critical); }
+.verdict-card.likely .score { color:var(--high); }
+.verdict-card .score b { font-size:34px; line-height:1; display:block; }
+.verdict-card .score span { font-size:12px; font-weight:700; opacity:.8; }
+.vbadge { font-size:11px; font-weight:800; letter-spacing:.08em; padding:3px 8px; border-radius:6px; background:var(--critical); color:#fff; }
+.verdict-card.likely .vbadge { background:var(--high); }
+ul.signals { list-style:none; padding:0; margin:8px 0 0; }
+ul.signals li { margin:2px 0; }
+ul.signals b { display:inline-block; min-width:36px; font-variant-numeric:tabular-nums; color:var(--muted); }
 .ok { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
 footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px; color:var(--muted); }
 </style>
@@ -227,6 +253,9 @@ footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px;
   {{if eq .Verdict "ok"}}<div class="icon">✓</div>
   <div><h1>No high-risk findings</h1>
   <p>{{if .Total}}{{.Total}} finding{{if ne .Total 1}}s{{end}} of medium or low severity below. Worth a look, rarely a backdoor.{{else}}Nothing suspicious found in the files Latch can read.{{end}}</p></div>
+  {{else if .Strong}}<div class="icon">!</div>
+  <div><h1>{{if eq .StrongTop "confirmed"}}Backdoor found in {{.Strong}} resource{{if ne .Strong 1}}s{{end}}{{else}}{{.Strong}} resource{{if ne .Strong 1}}s look{{else}} looks{{end}} like a backdoor{{end}}</h1>
+  <p>Do not start the server. Remove or replace the resources listed below, then scan again.</p></div>
   {{else}}<div class="icon">!</div>
   <div><h1>{{.Serious}} high-risk finding{{if ne .Serious 1}}s{{end}}{{if eq .Verdict "critical"}}{{if gt .Serious (index .Counts "critical")}}, {{index .Counts "critical"}} of them critical{{else}}, all critical{{end}}{{end}}</h1>
   <p>Read the findings below before you start the server with these resources.</p></div>{{end}}
@@ -245,6 +274,21 @@ footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px;
 {{if .Stats.NotRunLowered}}<li>Findings lowered to low because FiveM does not run the file: {{.Stats.NotRunLowered}}</li>{{end}}
 {{if .Stats.DevFolderLow}}<li>Low findings in development folders (.github, .vscode, .idea) not shown: {{.Stats.DevFolderLow}}</li>{{end}}
 </ul>
+
+{{if .Verdicts}}
+<h2 class="critical">Backdoor assessment</h2>
+<p class="muted">A single finding never puts a resource here. Listed are resources where several independent signs come together: dangerous behaviour plus an attempt to hide it. Score out of 100; from 75 "likely", from 90 "backdoor".</p>
+{{range .Verdicts}}
+<div class="verdict-card {{.Level}}">
+  <div class="score"><b>{{.Score}}</b><span>/100</span></div>
+  <div>
+    <div class="head"><span class="vbadge">{{.Label}}</span><span class="title">{{.Resource}}</span></div>
+    <div class="where path">{{.File}}:{{.Line}}</div>
+    <ul class="signals">{{range .Signals}}<li><b>+{{.Points}}</b> {{.Text}}</li>{{end}}</ul>
+  </div>
+</div>
+{{end}}
+{{end}}
 
 {{if .Resources}}
 <h2>Check these resources first</h2>

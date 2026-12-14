@@ -1,0 +1,43 @@
+name: Report a suspicious resource
+description: Latch rated a resource as backdoor or likely backdoor, or you found one by hand
+title: "[suspicious] <resource name>"
+labels: ["suspicious-resource"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach the resource and do not paste secrets (licence keys, passwords, IPs of your server).
+        We only need the Latch output and where the resource came from. If we need the files, we ask.
+  - type: input
+    id: resource
+    attributes:
+      label: Resource name and version
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you get it?
+      description: Shop page, forum thread, Discord. A link if it is public.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Latch output
+      description: The "Backdoor assessment" block and the findings for this resource.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: What happened on your server, when you installed it.
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed keys, passwords and server addresses from the text above.
+          required: true

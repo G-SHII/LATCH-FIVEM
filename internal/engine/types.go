@@ -80,6 +80,8 @@ type Result struct {
 	// Unverifiable: Ressourcen mit Dateien, die statisch nicht prüfbar sind.
 	Unverifiable []Unverifiable `json:"unverifiable"`
 	Stats        Stats          `json:"stats"`
+	// Verdicts: Einschätzung je Ressource mit hohen Funden, höchster Score zuerst.
+	Verdicts []Verdict `json:"verdicts"`
 }
 
 // SortFindings sortiert nach Schweregrad (höchster zuerst), dann Datei und Zeile.

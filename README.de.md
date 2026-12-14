@@ -11,7 +11,7 @@
 ![Windows, Linux, macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555)
 ![No network](https://img.shields.io/badge/network-none-2ea44f)
 
-[Schnellstart](#schnellstart) · [Was es findet](#was-es-findet) · [Wie es arbeitet](#wie-es-arbeitet) · [Kommandozeile](#kommandozeile) · [FAQ](#faq) · [English](README.md)
+[Schnellstart](#schnellstart) · [Was es findet](#was-es-findet) · [Wie es arbeitet](#wie-es-arbeitet) · [Kommandozeile](#kommandozeile) · [Berichte](reports/README.md) · [FAQ](#faq) · [English](README.md)
 
 </div>
 
@@ -23,10 +23,11 @@ welche das tun.
 
 ![Latch-Fenster nach dem Scan eines resources-Ordners](docs/window.jpg)
 
-Im Beispiel findet Latch den Nachlader in `free_cardealer/server/version.lua`, obwohl die
-Adresse als Liste von Zeichencodes getarnt ist. Der zweite Fund, `io.popen` in ox_doorlock,
-ist echt, aber harmlos: Es listet Tür-Dateien auf. Genau dafür ist ein Fund da: Er zeigt
-dir, wo du hinschauen musst.
+Im Beispiel stuft Latch `free_cardealer` als wahrscheinliche Backdoor ein: Der angebliche
+Update-Check führt aus, was der fremde Server zurückschickt, und die Adresse ist als Liste
+von Zeichencodes getarnt, damit sie keiner per Suche findet. Der zweite Fund, `io.popen` in
+ox_doorlock, ist echt, aber harmlos: Es listet Tür-Dateien auf. Er bleibt ein Fund und
+bekommt keine Backdoor-Einstufung.
 
 ## Schnellstart
 
@@ -62,6 +63,13 @@ Ein Nachlader, der auf drei Dateien verteilt ist, bleibt ein Fund.
 **Es weiß, was FiveM ausführt.** Dateien, die nicht im Manifest stehen und die kein Skript
 nachlädt (Build-Skripte, CI-Aktionen, Demo-Werkzeuge), werden auf niedrig gesetzt. Ein Fund
 in Code, der wirklich läuft, bleibt voll.
+
+**Es sagt nur „Backdoor“, wenn es sicher ist.** Ein einzelner Fund reicht dafür nie. Latch
+zählt unabhängige Indizien zusammen, gefährliches Verhalten plus der Versuch, es zu
+verstecken, zu einem Wert von 0 bis 100. Ab 75 heißt eine Ressource „likely backdoor“, ab
+90 „backdoor“. Bei 47 beliebten freien Ressourcen bekam keine einzige eines der beiden
+Etiketten. Wie streng das ist und wie es gemessen wird: [reports/README.md](reports/README.md)
+(englisch).
 
 **Es sagt dir, was es nicht sehen kann.** Escrow-verschlüsselte und binäre Dateien stehen je
 Ressource als „not verifiable“ im Bericht, statt still als sauber zu gelten.

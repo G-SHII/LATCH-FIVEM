@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
 	"latch/internal/engine"
 )
@@ -33,6 +34,36 @@ func JSON(w io.Writer, res *engine.Result) error {
 }
 
 // Text schreibt eine lesbare Liste, schwerste Funde zuerst.
+// VerdictLabel ist die Beschriftung einer Einschätzung.
+func VerdictLabel(level string) string {
+	switch level {
+	case "confirmed":
+		return "BACKDOOR"
+	case "likely":
+		return "LIKELY BACKDOOR"
+	}
+	return "SUSPICIOUS"
+}
+
+// StrongVerdicts liefert die Einschätzungen ab "likely".
+func StrongVerdicts(vs []engine.Verdict) []engine.Verdict {
+	var out []engine.Verdict
+	for _, v := range vs {
+		if v.Level != "suspicious" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func signalTexts(v engine.Verdict) string {
+	t := make([]string, len(v.Signals))
+	for i, s := range v.Signals {
+		t[i] = s.Text
+	}
+	return strings.Join(t, "; ")
+}
+
 func Text(w io.Writer, res *engine.Result) {
 	for _, f := range res.Findings {
 		fmt.Fprintf(w, "[%s] %s  %s:%d\n", SeverityLabel(f.Severity), f.RuleID, f.File, f.Line)
@@ -62,6 +93,12 @@ func Text(w io.Writer, res *engine.Result) {
 	} else {
 		fmt.Fprintf(w, "Findings: %d (critical %d, high %d, medium %d, low %d).\n",
 			len(res.Findings), counts["critical"], counts["high"], counts["medium"], counts["low"])
+	}
+	if strong := StrongVerdicts(res.Verdicts); len(strong) > 0 {
+		fmt.Fprintln(w, "Backdoor assessment (several independent signs together, score out of 100):")
+		for _, v := range strong {
+			fmt.Fprintf(w, "  %s %d  %s  (%s:%d)\n      %s.\n", VerdictLabel(v.Level), v.Score, v.Resource, v.File, v.Line, signalTexts(v))
+		}
 	}
 	if len(res.Unverifiable) > 0 {
 		fmt.Fprintln(w, "\nNOT VERIFIABLE (no finding, but no all-clear either):")

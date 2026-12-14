@@ -1,54 +1,122 @@
+<div align="center">
+
+<img src="docs/logo.png" width="96" alt="">
+
 # Latch for FiveM
 
-Statischer Scanner, der Backdoors in FiveM-Ressourcen sucht. Er liest nur:
-gescannter Code wird nie ausgeführt, an den Ressourcen wird nichts geändert oder gelöscht,
-und das Programm öffnet keine Netzverbindung.
+**Findet Backdoors in FiveM-Ressourcen, bevor dein Server sie ausführt.**
+
+[![CI](https://github.com/G-SHII/LATCH-FIVEM/actions/workflows/ci.yml/badge.svg)](https://github.com/G-SHII/LATCH-FIVEM/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Windows, Linux, macOS](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555)
+![No network](https://img.shields.io/badge/network-none-2ea44f)
+
+[Schnellstart](#schnellstart) · [Was es findet](#was-es-findet) · [Wie es arbeitet](#wie-es-arbeitet) · [Kommandozeile](#kommandozeile) · [FAQ](#faq) · [English](README.md)
+
+</div>
+
+Ein Gratis-Autohändler, ein geleaktes MLO, ein „gefixtes“ HUD: Die meisten FiveM-Backdoors
+kommen in einer Ressource, die jemand heruntergeladen hat. Sie warten nach dem Start ein
+paar Sekunden, holen Code von einem fremden Server und führen ihn mit vollen Rechten auf
+deinem aus. Latch liest jede Lua- und JS-Datei, bevor du den Server startest, und sagt dir,
+welche das tun.
+
+![Latch-Fenster nach dem Scan eines resources-Ordners](docs/window.jpg)
+
+Im Beispiel findet Latch den Nachlader in `free_cardealer/server/version.lua`, obwohl die
+Adresse als Liste von Zeichencodes getarnt ist. Der zweite Fund, `io.popen` in ox_doorlock,
+ist echt, aber harmlos: Es listet Tür-Dateien auf. Genau dafür ist ein Fund da: Er zeigt
+dir, wo du hinschauen musst.
+
+## Schnellstart
+
+1. [`latch-windows-amd64.exe`](https://github.com/G-SHII/LATCH-FIVEM/releases/latest/download/latch-windows-amd64.exe)
+   herunterladen (Linux und macOS auf der [Release-Seite](https://github.com/G-SHII/LATCH-FIVEM/releases)).
+2. Den `resources`-Ordner, eine einzelne Ressource oder eine heruntergeladene `.zip` draufziehen.
+3. Fenster lesen. Der volle Bericht geht im Browser auf.
+
+Keine Installation, kein Konto, kein Internet. Bei Doppelklick auf `latch.exe` fragt das
+Programm nach dem Ordner, und nach jedem Scan kannst du den nächsten reinziehen. Die
+Programmausgaben sind englisch.
+
+<details>
+<summary>Windows sagt „Der Computer wurde durch Windows geschützt“</summary>
+
+Die Programme sind noch nicht signiert, deshalb warnt SmartScreen beim ersten Start.
+Download mit `SHA256SUMS.txt` aus demselben Release abgleichen
+(`Get-FileHash latch-windows-amd64.exe` in PowerShell), dann „Weitere Informationen“ und
+„Trotzdem ausführen“.
+</details>
+
+## Warum Latch
+
+**Es liest nur.** Gescannter Code wird nie ausgeführt. Latch ändert und löscht nichts an
+deinen Ressourcen und öffnet keine Netzverbindung. Der Bericht landet in
+`%TEMP%\latch-reports`, nie im gescannten Ordner. Eine ZIP wird in einen temporären Ordner
+entpackt, der nach dem Scan wieder weg ist.
+
+**Es versteht den Code.** Lua und JS werden als Syntaxbaum gelesen und über Variablen,
+Aliase, `_G["..."]`-Tricks, Hex- und Base64-Strings und über Dateigrenzen hinweg verfolgt.
+Ein Nachlader, der auf drei Dateien verteilt ist, bleibt ein Fund.
+
+**Es weiß, was FiveM ausführt.** Dateien, die nicht im Manifest stehen und die kein Skript
+nachlädt (Build-Skripte, CI-Aktionen, Demo-Werkzeuge), werden auf niedrig gesetzt. Ein Fund
+in Code, der wirklich läuft, bleibt voll.
+
+**Es sagt dir, was es nicht sehen kann.** Escrow-verschlüsselte und binäre Dateien stehen je
+Ressource als „not verifiable“ im Bericht, statt still als sauber zu gelten.
+
+## An echten Ressourcen getestet
+
+| Test | Ergebnis |
+|---|---|
+| 47 beliebte freie Ressourcen (ox, qb, qbx, ps, EasyAdmin, pma-voice und mehr), 1149 Dateien | 2,5 s, 0 kritisch, 2 hoch: beides echt riskanter Code, keine Backdoor |
+| 28 Nachbauten von Backdoor-Familien aus öffentlichen Analysen | 26 gefunden |
+| Testkorpus aus entschärften Proben und sauberen Gegenproben | alle erwarteten Treffer, kein falscher kritischer Fund |
+
+Alle Proben sind selbst geschrieben und entschärft nach öffentlichen Beschreibungen
+(Domains nur `example.invalid`). An echter Schadsoftware ist Latch nicht gemessen.
 
 ![HTML-Bericht von Latch](docs/report.png)
 
-## Herunterladen
+## Was es findet
 
-Fertige Programme für Windows, Linux und macOS hängen an jedem Release, dazu `SHA256SUMS.txt`.
-Die Programmausgaben sind englisch.
+| Muster | Beispiel |
+|---|---|
+| Nachlader | eine HTTP-Antwort landet in `load`, `loadstring`, `eval`, `Function` oder `vm` |
+| Code-Ausführung über Netz-Events | ein Client kann Code schicken, den der Server ausführt; ACE-geschützte Admin-Tools zählen niedriger |
+| Abfluss von Geheimnissen | rcon-Passwort, Lizenzschlüssel, Datenbankzugang oder Spielerkennungen gehen an eine fremde Adresse |
+| Shell- und Dateizugriff | `os.execute`, `io.popen`, `child_process`, Schreiben in fremde Ressourcen |
+| Fest verdrahtete Admin-Rechte | eine feste License- oder Steam-ID bekommt Rechte |
+| Verschleierung | dichte Datenblöcke, sehr lange Zeilen, Code hinter langen Leerzeichenfolgen |
+| Ausbreitung | derselbe verdächtige Code in mehreren Ressourcen |
 
-Funde in Dateien, die FiveM nie ausführt (Build-Skripte, CI-Aktionen, Demo-Werkzeuge, die nicht im Manifest stehen und die kein Skript nachlädt), werden auf niedrig gesetzt. Lädt ein Skript so eine Datei nach, bleibt der Fund voll.
+Die volle Liste mit IDs und Schweregraden steht in [`rules/README.md`](rules/README.md).
 
-Sicherheitslücken in Latch melden und was tun bei einem Backdoor-Fund: [SECURITY.md](SECURITY.md).
+### Grenzen
 
-## Bauen
+- Reine C2-Beacons (eine Anfrage nach Hause, ohne Code nachzuladen oder Geheimnisse mitzuschicken) erkennt Latch nicht.
+- Die Regeln für Event-RCE, Kennungs-Abfluss und Admin-Rechte gibt es nur für Lua.
+- Ein Fund ist ein Grund, den Code zu lesen, kein Beweis für eine Backdoor. Niedrige Funde sind meist minifizierte Web-Builds und normales Dateischreiben.
 
-    go build -o latch.exe ./cmd/latch
+## Wie es arbeitet
 
-oder für Windows und Linux zusammen nach `dist/`:
+| Ansatz | Wann er greift | Sieht Nachlader hinter Verschleierung | Führt fremden Code aus |
+|---|---|---|---|
+| Code von Hand lesen | vor dem Start | nur mit viel Zeit | nein |
+| Anti-Backdoor-Ressourcen, die `PerformHttpRequest` abfangen | während der Server läuft | wenn der Nachlader zuschlägt | ja, die Backdoor läuft schon |
+| Latch | vor dem Start | ja, über Syntaxbaum und Datenfluss | nein |
 
-    powershell -File scripts/build.ps1      # Windows
-    sh scripts/build.sh                     # Linux, macOS, Git Bash
+Latch und ein Laufzeit-Schutz schließen sich nicht aus. Latch ist die Kontrolle an der Tür.
 
-Es gibt keine Fremdpakete, nur die Go-Standardbibliothek.
+## Kommandozeile
 
-Icon, Versionsinfo und Manifest von `latch.exe` und `latch-db.exe` stecken in
-`rsrc_windows_amd64.syso` in `cmd/latch` und `cmd/latch-db`, das `go build` von selbst einbindet. Neu erzeugen
-(etwa für eine neue Version) mit `sh scripts/winres.sh 0.3.0`, das holt sich das
-Werkzeug go-winres. Das Icon zeichnet `go run ./scripts/mkicon cmd/latch/winres/icon.ico`.
-
-## Benutzen
-
-Unter Windows geht's ohne Kommandozeile: den `resources`-Ordner, eine einzelne Ressource
-oder eine heruntergeladene `.zip` auf `latch.exe` ziehen. Ein Fenster zeigt das Ergebnis,
-der volle Bericht geht im Browser auf. Bei Doppelklick auf `latch.exe` fragt das Programm
-nach dem Ordner, und nach jedem Scan kannst du den nächsten reinziehen. Der Bericht landet
-in `%TEMP%\latch-reports`, nie im gescannten Ordner. Eine ZIP wird in einen temporären
-Ordner entpackt, der nach dem Scan wieder weg ist; die ZIP selbst bleibt unverändert.
-Im Terminal geht dasselbe mit `latch <ordner oder zip>`.
-
-Die Programme sind noch nicht signiert, deshalb kann Windows SmartScreen beim ersten Start
-warnen. Download mit `SHA256SUMS.txt` abgleichen, dann „Weitere Informationen“ und
-„Trotzdem ausführen“.
-
-    latch scan <pfad-zu-resources>
-    latch scan <pfad> --json
+    latch <ordner|datei|zip>         wie Draufziehen auf latch.exe
+    latch scan <pfad>                Textausgabe, Exit-Code für CI
     latch scan <pfad> --html bericht.html
-    latch rules
+    latch scan <pfad> --json
+    latch verify <ressource>         mit einem bekannten Original vergleichen
+    latch rules                      geladene Regeln auflisten
 
 Jeder Fund nennt Datei, Zeile, Regel-ID, Schweregrad und einen Satz Begründung.
 
@@ -77,25 +145,57 @@ Pfade sind relativ zum gescannten Ordner. Einträge, die auf keinen Fund mehr pa
 
 ### CI
 
-`examples/github-actions/latch-scan.yml` ist ein Beispiel-Workflow für GitHub Actions:
-baut den Scanner, scannt `resources/`, lässt den Job bei Funden ab `high` fehlschlagen und hängt den HTML-Bericht an.
+[`examples/github-actions/latch-scan.yml`](examples/github-actions/latch-scan.yml) ist ein
+Beispiel-Workflow für GitHub Actions: scannt `resources/` bei jedem Push, lässt den Job bei
+Funden ab `high` fehlschlagen und hängt den HTML-Bericht an.
 
-## Regeln
-
-Die Regeln liegen als JSON-Dateien in `rules/`, siehe `rules/README.md`.
-Neue Muster kommen als Änderung an einer Regeldatei plus Probe und Gegenprobe im Korpus.
-
-## Abgleich mit Originalen
+### Abgleich mit Originalen
 
     latch verify <pfad-zur-ressource>
     latch hashdb list
 
 vergleicht eine Ressource mit einem bekannten Original aus der Hash-Datenbank und meldet
 geänderte, zusätzliche und fehlende Dateien. Hinterlegt sind 21 Ressourcen, die meisten mit
-den letzten drei Releases. Die Datenbank pflegt das eigene Programm `latch-db`, das als einziges
-ins Netz geht. Format und Pflege stehen in `hashdb/README.md`.
+den letzten drei Releases. Die Datenbank pflegt das eigene Programm `latch-db`, das als
+einziges ins Netz geht. Format und Pflege stehen in [`hashdb/README.md`](hashdb/README.md).
 
-## Tests und Testdaten
+## FAQ
+
+**Lädt Latch meine Ressourcen irgendwo hoch?**
+Nein. Im Scanner steckt kein Netzwerkcode. Du kannst ihn auf einem Rechner ohne Internet laufen lassen.
+
+**Kann es Escrow-verschlüsselte Ressourcen prüfen?**
+Das kann kein statischer Scanner. Latch listet sie als „not verifiable“, damit du weißt,
+bei welchen Ressourcen du dem Verkäufer vertrauen musst.
+
+**Es meldet etwas in einer bekannten Ressource. Ist das eine Backdoor?**
+Meistens nicht. Lies die Begründung und den Codeausschnitt. Ist es harmlos, trag es in
+`.latchignore` ein. Wenn du eine echte Backdoor vermutest, steht in [SECURITY.md](SECURITY.md),
+was du tun kannst.
+
+**Warum steht bei einem Fund, er sei gesenkt, weil FiveM die Datei nicht ausführt?**
+Die Datei steht weder im Manifest noch lädt ein Skript sie nach. Auf deinem Server kann sie
+also nichts anrichten.
+
+## Selbst bauen
+
+    go build -o latch.exe ./cmd/latch
+
+oder für Windows und Linux zusammen nach `dist/`:
+
+    powershell -File scripts/build.ps1      # Windows
+    sh scripts/build.sh                     # Linux, macOS, Git Bash
+
+Es gibt keine Fremdpakete, nur die Go-Standardbibliothek. Icon, Versionsinfo und Manifest
+von `latch.exe` und `latch-db.exe` stecken in `rsrc_windows_amd64.syso` in `cmd/latch` und
+`cmd/latch-db`, das `go build` von selbst einbindet. Neu erzeugen (etwa für eine neue
+Version) mit `sh scripts/winres.sh 0.3.0`, das holt sich das Werkzeug go-winres. Das Icon
+zeichnet `go run ./scripts/mkicon cmd/latch/winres/icon.ico`.
+
+### Regeln und Tests
+
+Die Regeln liegen als JSON-Dateien in `rules/`, siehe [`rules/README.md`](rules/README.md).
+Neue Muster kommen als Änderung an einer Regeldatei plus Probe und Gegenprobe im Korpus.
 
     go test ./...
     go test ./... -v -run 'Corpus|Blindtest'
@@ -114,6 +214,10 @@ läuft ohne Netz und gibt Treffer, Verpasste und Fehlalarme je Regel aus.
 
   Fehlt der Ordner, werden die Tests dafür übersprungen.
 
+## Sicherheit
+
+Lücken in Latch melden und was tun bei einem Backdoor-Fund: [SECURITY.md](SECURITY.md).
+
 ## Lizenz
 
-MIT, siehe `LICENSE`. Der Ausschnitt aus ox_lib unter `testdata/corpus/clean/ox_lib` bleibt LGPL-3.0.
+MIT, siehe [`LICENSE`](LICENSE). Der Ausschnitt aus ox_lib unter `testdata/corpus/clean/ox_lib` bleibt LGPL-3.0.

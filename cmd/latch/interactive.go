@@ -320,7 +320,7 @@ func scanOneInteractive(dir, shown string, set *rules.Set, stdout io.Writer, p p
 	} else {
 		fmt.Fprintln(stdout, "  "+p.c(colBrand, "◆")+" Full report:")
 	}
-	fmt.Fprintln(stdout, "    "+p.c(colDim, out))
+	fmt.Fprintln(stdout, "    "+p.c(colDim, report.ShortHome(out)))
 
 	if serious > 0 {
 		return 1

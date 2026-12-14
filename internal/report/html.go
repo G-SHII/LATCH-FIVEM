@@ -228,7 +228,7 @@ footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px;
   <div><h1>No high-risk findings</h1>
   <p>{{if .Total}}{{.Total}} finding{{if ne .Total 1}}s{{end}} of medium or low severity below. Worth a look, rarely a backdoor.{{else}}Nothing suspicious found in the files Latch can read.{{end}}</p></div>
   {{else}}<div class="icon">!</div>
-  <div><h1>{{.Serious}} high-risk finding{{if ne .Serious 1}}s{{end}}{{if eq .Verdict "critical"}}, {{index .Counts "critical"}} critical{{end}}</h1>
+  <div><h1>{{.Serious}} high-risk finding{{if ne .Serious 1}}s{{end}}{{if eq .Verdict "critical"}}{{if gt .Serious (index .Counts "critical")}}, {{index .Counts "critical"}} of them critical{{else}}, all critical{{end}}{{end}}</h1>
   <p>Read the findings below before you start the server with these resources.</p></div>{{end}}
 </section>
 

@@ -4,6 +4,8 @@ Statischer Scanner, der Backdoors in FiveM-Ressourcen sucht. Er liest nur:
 gescannter Code wird nie ausgeführt, an den Ressourcen wird nichts geändert oder gelöscht,
 und das Programm öffnet keine Netzverbindung.
 
+![HTML-Bericht von Latch](docs/report.png)
+
 ## Herunterladen
 
 Fertige Programme für Windows, Linux und macOS hängen an jedem Release, dazu `SHA256SUMS.txt`.
@@ -25,6 +27,12 @@ oder für Windows und Linux zusammen nach `dist/`:
 Es gibt keine Fremdpakete, nur die Go-Standardbibliothek.
 
 ## Benutzen
+
+Unter Windows geht's ohne Kommandozeile: den `resources`-Ordner auf `latch.exe` ziehen.
+Ein Fenster zeigt das Ergebnis, der volle Bericht geht im Browser auf. Bei Doppelklick
+auf `latch.exe` fragt das Programm nach dem Ordner. Der Bericht landet in
+`%TEMP%\latch-reports`, nie im gescannten Ordner. Im Terminal geht dasselbe mit
+`latch <ordner>`.
 
     latch scan <pfad-zu-resources>
     latch scan <pfad> --json

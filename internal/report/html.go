@@ -3,6 +3,9 @@ package report
 import (
 	"html/template"
 	"io"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"latch/internal/engine"
@@ -26,7 +29,19 @@ type htmlRule struct {
 	Count                                   int
 }
 
+// Version steht in der Fußzeile des Berichts, main setzt sie.
+var Version = "dev"
+
+type htmlTile struct {
+	Severity, Label string
+	Count, Pct      int
+}
+
 type htmlData struct {
+	Version      string
+	Verdict      string // critical, high, ok
+	Serious      int
+	Tiles        []htmlTile
 	Root         string
 	Generated    string
 	Stats        engine.Stats
@@ -41,7 +56,7 @@ type htmlData struct {
 // (kein Skript, keine Schrift, kein Bild aus dem Netz), sortiert nach Schweregrad.
 func HTML(w io.Writer, res *engine.Result, set *rules.Set) error {
 	d := htmlData{
-		Root:         res.Root,
+		Root:         shortHome(res.Root),
 		Generated:    time.Now().Format("2006-01-02 15:04"),
 		Stats:        res.Stats,
 		Unverifiable: res.Unverifiable,
@@ -69,6 +84,30 @@ func HTML(w io.Writer, res *engine.Result, set *rules.Set) error {
 			d.Groups = append(d.Groups, *groups[sev])
 		}
 	}
+	d.Version = Version
+	d.Serious = d.Counts["critical"] + d.Counts["high"]
+	switch {
+	case d.Counts["critical"] > 0:
+		d.Verdict = "critical"
+	case d.Counts["high"] > 0:
+		d.Verdict = "high"
+	default:
+		d.Verdict = "ok"
+	}
+	maxN := 1
+	for _, n := range d.Counts {
+		if n > maxN {
+			maxN = n
+		}
+	}
+	for _, sev := range []string{"critical", "high", "medium", "low"} {
+		n := d.Counts[sev]
+		pct := n * 100 / maxN
+		if n > 0 && pct < 4 {
+			pct = 4
+		}
+		d.Tiles = append(d.Tiles, htmlTile{sev, SeverityLabel(sev), n, pct})
+	}
 	for _, r := range set.Rules {
 		if perRule[r.ID] > 0 {
 			d.Rules = append(d.Rules, htmlRule{r.ID, SeverityLabel(r.Severity), r.Severity, r.Title, r.Description, perRule[r.ID]})
@@ -84,66 +123,118 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latch report</title>
 <style>
-:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1c2024; --muted:#5d6670; --line:#dde1e6;
-  --critical:#b3261e; --high:#c2570c; --medium:#8a6d00; --low:#44617b; --code:#f0f2f5; }
+:root { color-scheme: light dark;
+  --bg:#f3f5f8; --card:#ffffff; --card2:#f7f9fb; --text:#141a21; --muted:#5b6672; --line:#e1e6ec;
+  --brand:#0f9f8f; --brand2:#0284c7; --code:#eef2f6; --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.06);
+  --critical:#d92d20; --high:#e2620c; --medium:#a37a00; --low:#3b6a96; --ok:#12925a;
+  --critical-bg:#fdecea; --high-bg:#fff1e6; --medium-bg:#fff8db; --low-bg:#eaf2fa; --ok-bg:#e7f8ef; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#14171a; --card:#1d2125; --text:#e6e8ea; --muted:#9aa4ae; --line:#2e353c;
-    --critical:#ff8a80; --high:#ffab70; --medium:#e6c84f; --low:#8fb4d6; --code:#262b31; }
+  :root { --bg:#0c1014; --card:#141a20; --card2:#192129; --text:#e7ecf1; --muted:#93a1af; --line:#243039;
+    --brand:#5eead4; --brand2:#38bdf8; --code:#0f151b; --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+    --critical:#ff6b6b; --high:#ffa05a; --medium:#f0c84a; --low:#86b4dc; --ok:#4ade80;
+    --critical-bg:#3a1416; --high-bg:#3a2210; --medium-bg:#33290a; --low-bg:#132434; --ok-bg:#0f2e1d; }
 }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
-main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-h2 { font-size: 17px; margin: 32px 0 12px; }
-.muted { color: var(--muted); }
-.path { font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
-.tiles { display:flex; flex-wrap:wrap; gap:12px; margin: 20px 0 8px; }
-.tile { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 16px; min-width:120px; }
-.tile b { display:block; font-size:24px; line-height:1.2; }
-.tile.critical b { color:var(--critical); } .tile.high b { color:var(--high); }
-.tile.medium b { color:var(--medium); } .tile.low b { color:var(--low); }
-.finding { background:var(--card); border:1px solid var(--line); border-left-width:5px; border-radius:6px; padding:12px 14px; margin:0 0 10px; }
-.finding.critical { border-left-color:var(--critical); } .finding.high { border-left-color:var(--high); }
-.finding.medium { border-left-color:var(--medium); } .finding.low { border-left-color:var(--low); }
-.head { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:baseline; }
-.badge { font-size:12px; font-weight:700; letter-spacing:.03em; }
-.critical .badge { color:var(--critical); } .high .badge { color:var(--high); }
-.medium .badge { color:var(--medium); } .low .badge { color:var(--low); }
-.rule { font-family: ui-monospace, Consolas, monospace; font-size:13px; }
-.reason { margin:6px 0 0; }
-pre { background:var(--code); border-radius:4px; padding:8px 10px; margin:8px 0 0; overflow-x:auto; font:12.5px/1.45 ui-monospace, Consolas, monospace; }
-table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); border-radius:8px; }
-th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-th { font-size:13px; color:var(--muted); font-weight:600; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+.hero { background:linear-gradient(120deg, #0b3b3a 0%, #0f5f6b 45%, #0b4a7a 100%); color:#e8fbf8; padding:28px 16px 84px; }
+.hero-in, main { max-width:1040px; margin:0 auto; }
+.brand { display:flex; align-items:center; gap:14px; }
+.brand svg { width:44px; height:44px; flex:none; }
+.wordmark { font-size:26px; font-weight:800; letter-spacing:.06em; line-height:1; }
+.wordmark span { font-weight:500; letter-spacing:.02em; opacity:.75; font-size:15px; margin-left:8px; }
+.meta { margin-top:14px; font-size:13px; opacity:.8; }
+.meta .path { color:#e8fbf8; }
+main { padding:0 16px 64px; margin-top:-60px; }
+.verdict { display:flex; gap:18px; align-items:center; background:var(--card); border-radius:14px; padding:22px 24px; box-shadow:var(--shadow); border:1px solid var(--line); border-left:6px solid var(--ok); }
+.verdict.critical { border-left-color:var(--critical); } .verdict.high { border-left-color:var(--high); }
+.verdict .icon { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-size:26px; font-weight:800; flex:none; background:var(--ok-bg); color:var(--ok); }
+.verdict.critical .icon { background:var(--critical-bg); color:var(--critical); }
+.verdict.high .icon { background:var(--high-bg); color:var(--high); }
+.verdict h1 { margin:0; font-size:21px; line-height:1.3; }
+.verdict p { margin:4px 0 0; color:var(--muted); }
+.tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:16px 0 6px; }
+@media (max-width:640px) { .tiles { grid-template-columns:repeat(2, 1fr); } .verdict { flex-direction:column; align-items:flex-start; } }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px 12px; box-shadow:var(--shadow); }
+.tile .n { font-size:30px; font-weight:800; line-height:1.1; }
+.tile .l { font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--muted); }
+.tile .bar { height:4px; border-radius:2px; background:var(--line); margin-top:10px; overflow:hidden; }
+.tile .bar i { display:block; height:100%; border-radius:2px; }
+.tile.critical .n, .tile.critical .l { color:var(--critical); } .tile.critical .bar i { background:var(--critical); }
+.tile.high .n, .tile.high .l { color:var(--high); } .tile.high .bar i { background:var(--high); }
+.tile.medium .n, .tile.medium .l { color:var(--medium); } .tile.medium .bar i { background:var(--medium); }
+.tile.low .n, .tile.low .l { color:var(--low); } .tile.low .bar i { background:var(--low); }
+.tile.zero .n, .tile.zero .l { color:var(--muted); opacity:.7; }
+.chips { display:flex; flex-wrap:wrap; gap:6px 8px; margin:14px 0 0; padding:0; list-style:none; }
+.chips li { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:12.5px; color:var(--muted); }
+h2 { font-size:15px; font-weight:800; letter-spacing:.06em; margin:36px 0 12px; display:flex; align-items:center; gap:10px; }
+h2::after { content:""; flex:1; height:1px; background:var(--line); }
+h2.critical { color:var(--critical); } h2.high { color:var(--high); } h2.medium { color:var(--medium); } h2.low { color:var(--low); }
+.muted { color:var(--muted); }
+.path { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:13px; overflow-wrap:anywhere; }
+.finding { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:0 0 10px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.finding::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--low); }
+.finding.critical::before { background:var(--critical); } .finding.high::before { background:var(--high); } .finding.medium::before { background:var(--medium); }
+.head { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
+.badge { font-size:11px; font-weight:800; letter-spacing:.08em; padding:3px 8px; border-radius:6px; }
+.critical .badge { color:var(--critical); background:var(--critical-bg); } .high .badge { color:var(--high); background:var(--high-bg); }
+.medium .badge { color:var(--medium); background:var(--medium-bg); } .low .badge { color:var(--low); background:var(--low-bg); }
+.rule { font-family:ui-monospace, "Cascadia Code", Consolas, monospace; font-size:12.5px; color:var(--muted); }
+.title { font-weight:700; }
+.where { margin-top:6px; }
+.res { display:inline-block; font-size:12px; background:var(--card2); border:1px solid var(--line); border-radius:6px; padding:0 7px; margin-left:6px; color:var(--muted); font-family:system-ui, "Segoe UI", sans-serif; }
+.reason { margin:8px 0 0; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:10px 0 0; overflow-x:auto; font:12.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+table { border-collapse:separate; border-spacing:0; width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; background:var(--card2); }
 tr:last-child td { border-bottom:0; }
-ul.stats { list-style:none; padding:0; margin:12px 0 0; }
-ul.stats li { margin:2px 0; }
-details.low > summary { cursor:pointer; font-size:17px; font-weight:700; margin:32px 0 12px; }
-details.low > summary .muted { font-size:14px; font-weight:400; }
-.ok { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; }
+details.low > summary { cursor:pointer; list-style:none; }
+details.low > summary::-webkit-details-marker { display:none; }
+details.low > summary h2::before { content:"▸"; transition:transform .15s; }
+details.low[open] > summary h2::before { transform:rotate(90deg); }
+details.low > summary .muted { font-size:13px; font-weight:400; letter-spacing:0; }
+.ok { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+footer { max-width:1040px; margin:0 auto; padding:0 16px 40px; font-size:12.5px; color:var(--muted); }
 </style>
 </head>
 <body>
+<header class="hero"><div class="hero-in">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3 6 10v12c0 11.5 7.7 20.6 18 23 10.3-2.4 18-11.5 18-23V10L24 3z" fill="none" stroke="#5eead4" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="15" y="21" width="18" height="13" rx="3" fill="#38bdf8"/>
+      <path d="M18.5 21v-3.5a5.5 5.5 0 0 1 11 0" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="24" cy="27.5" r="2" fill="#0b3b3a"/>
+    </svg>
+    <div class="wordmark">LATCH<span>for FiveM · scan report</span></div>
+  </div>
+  <div class="meta">{{.Generated}} · <span class="path">{{.Root}}</span></div>
+</div></header>
+
 <main>
-<h1>Latch report</h1>
-<div class="muted">Generated on {{.Generated}}</div>
-<div class="path">{{.Root}}</div>
+<section class="verdict {{.Verdict}}">
+  {{if eq .Verdict "ok"}}<div class="icon">✓</div>
+  <div><h1>No high-risk findings</h1>
+  <p>{{if .Total}}{{.Total}} finding{{if ne .Total 1}}s{{end}} of medium or low severity below. Worth a look, rarely a backdoor.{{else}}Nothing suspicious found in the files Latch can read.{{end}}</p></div>
+  {{else}}<div class="icon">!</div>
+  <div><h1>{{.Serious}} high-risk finding{{if ne .Serious 1}}s{{end}}{{if eq .Verdict "critical"}}, {{index .Counts "critical"}} critical{{end}}</h1>
+  <p>Read the findings below before you start the server with these resources.</p></div>{{end}}
+</section>
 
 <div class="tiles">
-  <div class="tile critical"><b>{{index .Counts "critical"}}</b>critical</div>
-  <div class="tile high"><b>{{index .Counts "high"}}</b>high</div>
-  <div class="tile medium"><b>{{index .Counts "medium"}}</b>medium</div>
-  <div class="tile low"><b>{{index .Counts "low"}}</b>low</div>
-</div>
-<ul class="stats muted">
-<li>{{.Stats.Resources}} resources, {{.Stats.Files}} files ({{.Stats.LuaFiles}} Lua, {{.Stats.JSFiles}} JS) in {{.Stats.DurationMillis}} ms.</li>
-<li>Lua parser: {{.Stats.LuaParsed}} of {{.Stats.LuaFiles}} as syntax tree, {{.Stats.LuaFallback}} via token-level fallback, {{.Stats.Skipped}} not readable.</li>
-<li>JS parser: {{.Stats.JSParsed}} of {{.Stats.JSFiles}} as syntax tree, {{.Stats.JSFallback}} via token-level fallback.</li>
-{{if .Stats.Suppressed}}<li>Findings suppressed via the ignore file: {{.Stats.Suppressed}}.</li>{{end}}
-{{if .Stats.NotRunLowered}}<li>Findings lowered to low because FiveM does not run the file: {{.Stats.NotRunLowered}}.</li>{{end}}
-{{if .Stats.DevFolderLow}}<li>Low findings in development folders (.github, .vscode, .idea) not shown: {{.Stats.DevFolderLow}}.</li>{{end}}
-<li>The scan is purely static: nothing was executed or modified.</li>
+{{range .Tiles}}  <div class="tile {{.Severity}}{{if not .Count}} zero{{end}}"><div class="n">{{.Count}}</div><div class="l">{{.Label}}</div><div class="bar"><i style="width:{{.Pct}}%"></i></div></div>
+{{end}}</div>
+<ul class="chips">
+<li>{{.Stats.Resources}} resources</li>
+<li>{{.Stats.Files}} files ({{.Stats.LuaFiles}} Lua, {{.Stats.JSFiles}} JS)</li>
+<li>{{.Stats.DurationMillis}} ms</li>
+<li>Lua parser: {{.Stats.LuaParsed}} of {{.Stats.LuaFiles}} as syntax tree, {{.Stats.LuaFallback}} via token-level fallback, {{.Stats.Skipped}} not readable</li>
+<li>JS parser: {{.Stats.JSParsed}} of {{.Stats.JSFiles}} as syntax tree, {{.Stats.JSFallback}} via token-level fallback</li>
+{{if .Stats.Suppressed}}<li>Findings suppressed via the ignore file: {{.Stats.Suppressed}}</li>{{end}}
+{{if .Stats.NotRunLowered}}<li>Findings lowered to low because FiveM does not run the file: {{.Stats.NotRunLowered}}</li>{{end}}
+{{if .Stats.DevFolderLow}}<li>Low findings in development folders (.github, .vscode, .idea) not shown: {{.Stats.DevFolderLow}}</li>{{end}}
 </ul>
+
 {{if .Unverifiable}}
 <h2>Not verifiable</h2>
 <p class="muted">No finding, but no all-clear either: these files are encrypted (Asset Escrow) or binary. No static scanner can see what is inside them.</p>
@@ -152,21 +243,19 @@ details.low > summary .muted { font-size:14px; font-weight:400; }
 {{end}}</table>
 {{end}}
 
-{{if not .Total}}<div class="ok">No findings.</div>{{end}}
-
 {{range .Groups}}
 {{$sev := .Severity}}
 {{if eq $sev "low"}}<details class="low"{{if eq $.Total (len .Findings)}} open{{end}}>
-<summary>{{.Label}} ({{len .Findings}}) <span class="muted">mostly minified web builds and ordinary file writes</span></summary>
-{{else}}<h2>{{.Label}} ({{len .Findings}})</h2>{{end}}
+<summary><h2 class="low">{{.Label}} ({{len .Findings}}) <span class="muted">mostly minified web builds and ordinary file writes</span></h2></summary>
+{{else}}<h2 class="{{$sev}}">{{.Label}} ({{len .Findings}})</h2>{{end}}
 {{range .Findings}}
 <div class="finding {{$sev}}">
   <div class="head">
     <span class="badge">{{.Label}}</span>
+    <span class="title">{{.Title}}</span>
     <span class="rule">{{.RuleID}}</span>
-    <span>{{.Title}}</span>
   </div>
-  <div class="path">{{.File}}:{{.Line}}{{if .Resource}} <span class="muted">· resource {{.Resource}}</span>{{end}}</div>
+  <div class="where path">{{.File}}:{{.Line}}{{if .Resource}}<span class="res">{{.Resource}}</span>{{end}}</div>
   <p class="reason">{{.Reason}}</p>
   {{if .Snippet}}<pre>{{.Snippet}}</pre>{{end}}
 </div>
@@ -183,6 +272,22 @@ details.low > summary .muted { font-size:14px; font-weight:400; }
 </table>
 {{end}}
 </main>
+<footer>Latch for FiveM {{.Version}} · The scan is purely static: nothing was executed or modified, no network was used. A finding is a reason to read the code, not proof of a backdoor.</footer>
 </body>
-</html>
-`))
+</html>`))
+
+// shortHome ersetzt den Benutzerordner durch ~, damit ein geteilter Bericht nicht den
+// Windows-Benutzernamen verrät.
+func shortHome(p string) string {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return p
+	}
+	if rel, err := filepath.Rel(home, p); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		if rel == "." {
+			return "~"
+		}
+		return "~" + string(filepath.Separator) + rel
+	}
+	return p
+}

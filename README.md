@@ -6,6 +6,8 @@ and the scanner opens no network connection.
 
 Deutsche Fassung: [README.de.md](README.de.md)
 
+![Latch HTML report](docs/report.png)
+
 ## What it finds
 
 - Remote loaders in Lua and JS: an HTTP response ends up in `load`, `loadstring`, `eval`, `Function` or `vm`, also through aliases, `_G["..."]`, hex and base64 strings, and across several files of one resource
@@ -42,6 +44,12 @@ or for Windows and Linux together into `dist/`:
 There are no third-party packages, only the Go standard library.
 
 ## Usage
+
+No command line needed on Windows: drag your `resources` folder onto `latch.exe`.
+A window shows the result and the full report opens in your browser. Double-clicking
+`latch.exe` asks for the folder instead. The report is saved to
+`%TEMP%\latch-reports`, never into the scanned folder. The same works with
+`latch <folder>` in a terminal.
 
     latch scan <path-to-resources>
     latch scan <path> --json

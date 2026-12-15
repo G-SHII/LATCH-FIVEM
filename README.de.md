@@ -23,9 +23,11 @@ welche das tun.
 
 ![Latch-Fenster nach dem Scan eines resources-Ordners](docs/window.jpg)
 
-Im Beispiel stuft Latch `free_cardealer` als wahrscheinliche Backdoor ein: Der angebliche
-Update-Check führt aus, was der fremde Server zurückschickt, und die Adresse ist als Liste
-von Zeichencodes getarnt, damit sie keiner per Suche findet. Der zweite Fund, `io.popen` in
+Im Beispiel stuft Latch `free_cardealer` mit 90 von 100 als Backdoor ein: Der angebliche
+Update-Check führt aus, was der fremde Server zurückschickt, die Adresse ist als Liste
+von Zeichencodes getarnt, damit sie keiner per Suche findet, und er wartet erst eine Weile,
+bevor er loslegt. (`free_cardealer` ist eine harmlose, selbst geschriebene Probe, die
+anderen Ressourcen sind echt.) Der zweite Fund, `io.popen` in
 ox_doorlock, ist echt, aber harmlos: Es listet Tür-Dateien auf. Er bleibt ein Fund und
 bekommt keine Backdoor-Einstufung.
 

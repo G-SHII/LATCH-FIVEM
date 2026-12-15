@@ -22,9 +22,11 @@ you start the server and tells you which ones do that.
 
 ![Latch window after scanning a resources folder](docs/window.jpg)
 
-In this example Latch rates `free_cardealer` as a likely backdoor: its "update check"
-runs whatever the server sends back, and the address is spelled out as a list of
-character codes so nobody finds it by searching. The second finding, `io.popen` in
+In this example Latch rates `free_cardealer` as a backdoor, 90 out of 100: its "update
+check" runs whatever the server sends back, the address is spelled out as a list of
+character codes so nobody finds it by searching, and it waits a while before it starts.
+(`free_cardealer` is a harmless sample we wrote ourselves, the other resources are real.)
+The second finding, `io.popen` in
 ox_doorlock, is real but harmless: it lists door files. It stays a finding and gets no
 backdoor rating.
 

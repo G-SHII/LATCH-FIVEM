@@ -49,6 +49,21 @@ download with `SHA256SUMS.txt` from the same release
 "Run anyway".
 </details>
 
+<details>
+<summary>Some virus scanners flag the .exe</summary>
+
+On 15 December 2026, 3 of 69 scanners on VirusTotal flagged the Windows build of v0.3.0:
+Microsoft (`Trojan:Win32/Wacatac.B!ml`), Huorong (`Ransom/Bugbugo.a`) and Trapmine
+(`Malicious.high.ml.score`). [See the full result](https://www.virustotal.com/gui/file/93fdd46ab08f1e0ce856fba530836e7acf6dc186d57d02ba5b71a2196c2f447c).
+
+We believe these are false positives. The Microsoft and Trapmine names point to machine
+learning verdicts, not to a known piece of malware, and the file is unsigned. We cannot
+prove that to you, but you can check it: the release is built by
+[GitHub Actions](.github/workflows/release.yml) from the source in this repository, and
+you can [build it yourself](#build-from-source). If your scanner blocks the file and you
+are not sure, do not run it.
+</details>
+
 ## Why Latch
 
 **It only reads.** Scanned code is never executed. Latch changes and deletes nothing in

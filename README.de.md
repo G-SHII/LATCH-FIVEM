@@ -51,6 +51,21 @@ Download mit `SHA256SUMS.txt` aus demselben Release abgleichen
 „Trotzdem ausführen“.
 </details>
 
+<details>
+<summary>Manche Virenscanner schlagen bei der .exe an</summary>
+
+Am 15. Dezember 2026 meldeten 3 von 69 Scannern bei VirusTotal die Windows-Datei von v0.3.0:
+Microsoft (`Trojan:Win32/Wacatac.B!ml`), Huorong (`Ransom/Bugbugo.a`) und Trapmine
+(`Malicious.high.ml.score`). [Zum ganzen Ergebnis](https://www.virustotal.com/gui/file/93fdd46ab08f1e0ce856fba530836e7acf6dc186d57d02ba5b71a2196c2f447c).
+
+Wir halten das für Fehlalarme. Die Namen bei Microsoft und Trapmine deuten auf
+maschinelles Lernen hin, nicht auf einen bekannten Schädling, und die Datei ist nicht
+signiert. Beweisen können wir dir das nicht, aber du kannst es nachprüfen: Das Release baut
+[GitHub Actions](.github/workflows/release.yml) aus dem Quellcode in diesem Repository, und
+du kannst Latch [selbst bauen](#selbst-bauen). Wenn dein Scanner die Datei blockiert und
+du unsicher bist, starte sie nicht.
+</details>
+
 ## Warum Latch
 
 **Es liest nur.** Gescannter Code wird nie ausgeführt. Latch ändert und löscht nichts an

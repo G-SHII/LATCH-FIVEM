@@ -111,6 +111,10 @@ func (a *jsAnalyzer) sourceAt(i int) (name string, paren int, ok bool) {
 		if a.at(i-1).is(jsIdent, "function") {
 			return
 		}
+		// fetch(a, b) { ... } ist eine Methodendefinition (class { async fetch(k) {} }), kein Aufruf
+		if end := jsMatch(a.toks, i+1); end > 0 && a.at(end+1).punct("{") {
+			return
+		}
 		return t.text, i + 1, true
 	}
 	if a.at(i+1).punct(".") && a.at(i+2).kind == jsIdent && a.at(i+3).punct("(") && !a.isProp(i) {
@@ -513,6 +517,10 @@ func analyzeJS(raw []jsTok, cfg *jsConfig, resource string, minified bool) []hit
 		}
 	}
 	flowOK := n <= jsMaxTokens
+	// Gebündelte Bibliotheken (esbuild, webpack, parcel): viele Module teilen sich eine Datei
+	// und dieselben Variablennamen. Die namensbasierte Verfolgung verbindet dort Dinge, die
+	// nichts miteinander zu tun haben.
+	bundled := jsIsBundle(toks)
 
 	// --- Nachlader: Netzantwort in eval/Function/vm ---
 	var firstSource jsOrigin
@@ -600,7 +608,7 @@ func analyzeJS(raw []jsTok, cfg *jsConfig, resource string, minified bool) []hit
 		}
 		if firstSecret.line != 0 && firstSource.line != 0 {
 			flow := false
-			if flowOK {
+			if flowOK && !bundled {
 				tainted, seeds := a.taintRun(secretSeed)
 				for i := 0; i < n; i++ {
 					name, paren, ok := a.sourceAt(i)
@@ -623,9 +631,13 @@ func analyzeJS(raw []jsTok, cfg *jsConfig, resource string, minified bool) []hit
 				}
 			}
 			if !flow {
+				note := ""
+				if bundled {
+					note = " The file bundles several libraries, so Latch cannot tell whether the two are connected."
+				}
 				add(newHit(cfg.secret, firstSecret.line, rules.Lower(cfg.secret.Severity),
-					"The file reads the server secret %s and sends an outbound request in line %d via %s.",
-					firstSecret.name, firstSource.line, firstSource.name))
+					"The file reads the server secret %s and sends an outbound request in line %d via %s.%s",
+					firstSecret.name, firstSource.line, firstSource.name, note))
 			}
 		}
 	}
@@ -780,4 +792,18 @@ func (a *jsAnalyzer) boundNames(modules map[string]bool) (objs, bare map[string]
 		}
 	}
 	return
+}
+
+// jsIsBundle erkennt Dateien, die ein Bundler aus vielen Modulen zusammengesetzt hat.
+func jsIsBundle(toks []jsTok) bool {
+	for _, t := range toks {
+		if t.kind != jsIdent {
+			continue
+		}
+		switch t.text {
+		case "__webpack_require__", "__commonJS", "__toESM", "parcelRequire", "__webpack_modules__":
+			return true
+		}
+	}
+	return false
 }

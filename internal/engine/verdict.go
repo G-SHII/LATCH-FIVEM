@@ -43,9 +43,13 @@ var (
 	reHexEscapes = regexp.MustCompile(`(\\x[0-9a-fA-F]{2}){6,}|(\\\d{2,3}){6,}|(\\u00[0-9a-fA-F]{2}){6,}`)
 	reDecode     = regexp.MustCompile(`\batob\s*\(|Buffer\.from\([^)]{0,200}['"](base64|hex)['"]|base64[._]?[dD]ecode|\bbxor\b|\^\s*0x[0-9a-fA-F]+`)
 	// Ziele, die ehrlicher Code so gut wie nie zum Nachladen von Code benutzt
-	reWebhook   = regexp.MustCompile(`(?i)discord(app)?\.com/api/webhooks`)
-	reLongWait  = regexp.MustCompile(`\b(Wait|Citizen\.Wait)\s*\(\s*\d{4,}\s*\)|set(Timeout|Interval)\s*\([^;]{0,400},\s*\d{4,}\s*\)|SetTimeout\s*\(\s*\d{4,}`)
-	reShadyHost = regexp.MustCompile(`(?i)https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|pastebin\.com/raw|hastebin|paste\.ee/r|cdn\.discordapp\.com/attachments|rentry\.(co|org)/[^\s'"]*/raw`)
+	reBundle   = regexp.MustCompile(`__webpack_require__|__webpack_modules__|\b__commonJS\(|\b__toESM\(|\bparcelRequire\b`)
+	reWebhook  = regexp.MustCompile(`(?i)discord(app)?\.com/api/webhooks`)
+	reLongWait = regexp.MustCompile(`\b(Wait|Citizen\.Wait)\s*\(\s*\d{4,}\s*\)|set(Timeout|Interval)\s*\([^;]{0,400},\s*\d{4,}\s*\)|SetTimeout\s*\(\s*\d{4,}`)
+	// Code, der hinter einer langen Leerzeichenfolge steht und selbst Code ausführt
+	reHiddenTail = regexp.MustCompile(`[ \t]{60,}(\S.*)$`)
+	reRunsCode   = regexp.MustCompile(`\b(load|loadstring|RunString|eval|Function)\s*\(|\bPerformHttpRequest\s*\(`)
+	reShadyHost  = regexp.MustCompile(`(?i)https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|pastebin\.com/raw|hastebin|paste\.ee/r|cdn\.discordapp\.com/attachments|rentry\.(co|org)/[^\s'"]*/raw`)
 )
 
 func isLoader(id string) bool { return id == "LUA-LOADER-001" || id == "JS-LOADER-001" }
@@ -200,8 +204,9 @@ func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (
 	// Bekannte Ressource, die bis auf einzelne Dateien dem Original entspricht, und der
 	// gefährliche Code sitzt genau in einer Datei, die nicht aus dem Original stammt:
 	// so sieht eine nachträglich infizierte Ressource aus.
-	if oc := checkOriginal(db, name, filepath.Join(root, filepath.FromSlash(resDir))); oc != nil && resDir != "" {
-		prefix := strings.TrimSuffix(resDir, "/") + "/"
+	oc := checkOriginal(db, name, filepath.Join(root, filepath.FromSlash(resDir)))
+	prefix := strings.TrimSuffix(resDir, "/") + "/"
+	if oc != nil && resDir != "" {
 		for i := range fs {
 			f := &fs[i]
 			if f.Severity != "critical" && f.Severity != "high" {
@@ -222,8 +227,18 @@ func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (
 			}
 			break
 		}
+		// Der Fund steckt in einer Datei, die Byte für Byte dem bekannten Original entspricht:
+		// das ist der Code des Autors selbst und keine nachträglich eingebaute Backdoor.
+		if oc.state(strings.TrimPrefix(filepath.ToSlash(core.File), prefix)) == "original" {
+			return v, false
+		}
 	}
 	v.File, v.Line = core.File, core.Line
+
+	coreBundled := false
+	if src, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(core.File))); err == nil && len(src) < 8<<20 {
+		coreBundled = reBundle.Match(src)
+	}
 
 	// 2. Verstecken: Indizien, dass jemand nicht will, dass man es sieht.
 	if loader && strings.Contains(core.Reason, "obfuscated") {
@@ -231,7 +246,10 @@ func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (
 	}
 	if src, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(core.File))); err == nil && len(src) < 8<<20 {
 		s := string(src)
+		// In gebündelten Bibliotheken stecken Zeichentabellen und Dekoder ganz legal.
+		bundled := reBundle.MatchString(s)
 		switch {
+		case bundled:
 		case reCharCodes.MatchString(s):
 			add(20, "strings in the same file are built from character codes")
 		case reHexEscapes.MatchString(s):
@@ -249,11 +267,14 @@ func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (
 			add(20, "the secrets go to a Discord webhook")
 		}
 	}
-	if has("OBF-HIDDEN-001") != nil {
+	if h := has("OBF-HIDDEN-001"); h != nil {
 		add(25, "code is pushed out of view behind long runs of whitespace")
+		if hiddenRunsCode(root, fs) {
+			add(30, "the hidden code loads or runs further code")
+		}
 	}
 	for i := range fs {
-		if (fs[i].RuleID == "OBF-ENTROPY-001" || fs[i].RuleID == "OBF-LONGLINE-001") && fs[i].Severity != "low" && fs[i].File == core.File {
+		if (fs[i].RuleID == "OBF-ENTROPY-001" || fs[i].RuleID == "OBF-LONGLINE-001") && fs[i].Severity != "low" && fs[i].File == core.File && !coreBundled {
 			add(15, "the same file contains packed or unreadable code")
 			break
 		}
@@ -282,4 +303,26 @@ func verdictFor(root, name string, fs []Finding, resDir string, db *hashdb.DB) (
 		v.Level = "suspicious"
 	}
 	return v, true
+}
+
+// hiddenRunsCode prüft die Zeilen der OBF-HIDDEN-Funde: Steht im unsichtbaren Teil ein Aufruf,
+// der Code ausführt oder nachlädt, ist das kein Formatierungsunfall mehr.
+func hiddenRunsCode(root string, fs []Finding) bool {
+	for i := range fs {
+		if fs[i].RuleID != "OBF-HIDDEN-001" {
+			continue
+		}
+		src, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(fs[i].File)))
+		if err != nil || len(src) > 8<<20 {
+			continue
+		}
+		lines := strings.Split(string(src), "\n")
+		if fs[i].Line < 1 || fs[i].Line > len(lines) {
+			continue
+		}
+		if m := reHiddenTail.FindStringSubmatch(lines[fs[i].Line-1]); m != nil && reRunsCode.MatchString(m[1]) {
+			return true
+		}
+	}
+	return false
 }

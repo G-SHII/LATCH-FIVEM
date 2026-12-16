@@ -51,7 +51,7 @@ func TestVerdictLevels(t *testing.T) {
 	if v := got["l01_plain"]; v.Level != "suspicious" || v.Score != 60 {
 		t.Errorf("l01_plain: %+v", v)
 	}
-	if n["confirmed"] < 4 || n["likely"] < 16 {
+	if n["confirmed"] < 6 || n["confirmed"]+n["likely"] < 20 {
 		t.Errorf("levels dropped: %v", n)
 	}
 	for _, v := range res.Verdicts {
@@ -130,5 +130,69 @@ func TestVerdictInfectedOriginal(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("no original signal: %+v", vs[0].Signals)
+	}
+}
+
+// Gebündelte Bibliothek wie die fertige oxmysql: liest die Datenbank-Zugangsdaten, enthält eine
+// Cache-Methode namens fetch, einen echten fetch-Aufruf mit gleich benannten Variablen und
+// Zeichentabellen. Das ist keine Backdoor und darf höchstens ein mittlerer Fund sein.
+func TestVerdictBundleNoFalseBackdoor(t *testing.T) {
+	dir := t.TempDir()
+	r := filepath.Join(dir, "oxmysql")
+	os.MkdirAll(filepath.Join(r, "dist"), 0o755)
+	os.WriteFile(filepath.Join(r, "fxmanifest.lua"), []byte("fx_version 'cerulean'\ngame 'gta5'\nserver_script 'dist/build.js'\n"), 0o644)
+	os.WriteFile(filepath.Join(r, "dist", "build.js"), []byte(`"use strict";
+var __commonJS = (cb, mod) => function __require() { return mod || (0, cb[Object.keys(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports; };
+var __toESM = (mod) => mod;
+var table = String.fromCharCode(196, 256, 257, 201, 260, 214, 220, 225);
+class LRUCache {
+  async fetch(options, { allowStale = true } = {}) {
+    return options;
+  }
+}
+function follow(locationURL, options) {
+  const requestOptions = { headers: options.headers };
+  return fetch(new Request(locationURL, requestOptions));
+}
+var options = GetConvar("mysql_connection_string", "");
+var pool = createPool(options);
+`), 0o644)
+	res := scanFor(t, dir)
+	for _, f := range res.Findings {
+		if f.RuleID == "SECRET-EXFIL-001" && f.Severity != "medium" {
+			t.Errorf("bundle got %s %s: %s", f.Severity, f.RuleID, f.Reason)
+		}
+	}
+	for _, v := range res.Verdicts {
+		if v.Level != "suspicious" {
+			t.Errorf("bundle rated %s %d: %v", v.Level, v.Score, v.Signals)
+		}
+	}
+}
+
+// Nachgebaut nach einem Fund in zwei öffentlichen Repos (Dezember 2026), entschärft auf
+// example.invalid: Hinter 300 Leerzeichen steht ein XOR-Dekoder, dessen Ergebnis mit load
+// ausgeführt wird und Code von einer Paste-Seite nachlädt.
+func TestVerdictHiddenXorLoader(t *testing.T) {
+	line, err := os.ReadFile(filepath.Join("testdata", "hidden-xor-loader.lua"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	r := filepath.Join(dir, "park")
+	os.MkdirAll(r, 0o755)
+	os.WriteFile(filepath.Join(r, "fxmanifest.lua"), []byte("fx_version 'adamant'\ngame 'gta5'\nserver_script 'main.lua'\n"), 0o644)
+	os.WriteFile(filepath.Join(r, "main.lua"), append([]byte("Framework = nil\n"), line...), 0o644)
+	res := scanFor(t, dir)
+	if len(res.Verdicts) != 1 || res.Verdicts[0].Level != "confirmed" {
+		t.Fatalf("hidden xor loader not rated backdoor: %+v", res.Verdicts)
+	}
+	// Dieselbe lange Zeile ohne ausführenden Code bleibt verdächtig, nicht mehr.
+	os.WriteFile(filepath.Join(r, "main.lua"), []byte("local t = {}"+strings.Repeat(" ", 300)+"t.x = 1\n"), 0o644)
+	res = scanFor(t, dir)
+	for _, v := range res.Verdicts {
+		if v.Level != "suspicious" {
+			t.Errorf("harmless hidden code rated %s %d", v.Level, v.Score)
+		}
 	}
 }
